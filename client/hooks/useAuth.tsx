@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { apiRequest } from "@/lib/query-client";
+import { API, saveTokens, clearTokens } from "@/lib/api";
 
 interface User {
   id: string;
@@ -20,13 +20,13 @@ interface AuthContextType {
   logout: () => Promise<void>;
   completeOnboarding: () => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const STORAGE_KEYS = {
   USER: "@consumemate_user",
-  TOKEN: "@consumemate_token",
   ONBOARDING: "@consumemate_onboarding",
 };
 
@@ -48,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (storedUser) {
         setUser(JSON.parse(storedUser));
+        refreshUser();
       }
 
       setHasSeenOnboarding(onboardingComplete === "true");
@@ -58,35 +59,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const login = async (email: string, password: string) => {
+  const refreshUser = async () => {
     try {
-      const response = await apiRequest("POST", "/api/mobile/auth/login", { email, password });
-      const data = await response.json();
-      
-      await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.user));
-      await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, data.token);
-      setUser(data.user);
+      const response = await API.auth.me();
+      if (response.ok) {
+        const data = await response.json();
+        const userData = data.user || data;
+        setUser(userData);
+        await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
+      }
     } catch (error) {
-      throw error;
+      console.error("Failed to refresh user:", error);
     }
   };
 
-  const signup = async (username: string, email: string, password: string) => {
-    try {
-      const response = await apiRequest("POST", "/api/mobile/auth/signup", { username, email, password });
-      const data = await response.json();
-      
-      await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.user));
-      await AsyncStorage.setItem(STORAGE_KEYS.TOKEN, data.token);
-      setUser(data.user);
-    } catch (error) {
-      throw error;
+  const login = async (email: string, password: string) => {
+    const response = await API.auth.login(email, password);
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || "Login failed");
     }
+    
+    const data = await response.json();
+    
+    await saveTokens(data.accessToken, data.refreshToken);
+    await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.user));
+    setUser(data.user);
+  };
+
+  const signup = async (username: string, email: string, password: string) => {
+    const response = await API.auth.signup(username, email, password);
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || "Signup failed");
+    }
+    
+    const data = await response.json();
+    
+    await saveTokens(data.accessToken, data.refreshToken);
+    await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.user));
+    setUser(data.user);
   };
 
   const logout = async () => {
     try {
-      await AsyncStorage.multiRemove([STORAGE_KEYS.USER, STORAGE_KEYS.TOKEN]);
+      await clearTokens();
+      await AsyncStorage.removeItem(STORAGE_KEYS.USER);
       setUser(null);
     } catch (error) {
       console.error("Failed to logout:", error);
@@ -121,6 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout,
         completeOnboarding,
         updateUser,
+        refreshUser,
       }}
     >
       {children}

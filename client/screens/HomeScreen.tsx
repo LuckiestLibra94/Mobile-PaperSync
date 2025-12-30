@@ -15,6 +15,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
 import { Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
+import { API } from "@/lib/api";
 
 type FilterType = "all" | "low" | "plenty";
 
@@ -34,14 +35,6 @@ interface Product {
   estimatedDaysRemaining?: number;
 }
 
-const DEMO_PRODUCTS: Product[] = [
-  { id: "1", name: "Laundry Detergent", brand: "Tide", category: "Cleaning Supplies", currentStock: 75, estimatedDaysRemaining: 21 },
-  { id: "2", name: "Shampoo", brand: "Head & Shoulders", category: "Personal Care", currentStock: 30, estimatedDaysRemaining: 7 },
-  { id: "3", name: "Dish Soap", brand: "Dawn", category: "Cleaning Supplies", currentStock: 15, estimatedDaysRemaining: 3 },
-  { id: "4", name: "Toothpaste", brand: "Colgate", category: "Personal Care", currentStock: 90, estimatedDaysRemaining: 45 },
-  { id: "5", name: "Paper Towels", brand: "Bounty", category: "Household", currentStock: 50, estimatedDaysRemaining: 14 },
-];
-
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
@@ -54,8 +47,16 @@ export default function HomeScreen() {
   const [activeFilter, setActiveFilter] = useState<FilterType>("all");
   const [refreshing, setRefreshing] = useState(false);
 
-  const { data: products = DEMO_PRODUCTS, refetch } = useQuery<Product[]>({
-    queryKey: ["/api/products"],
+  const { data: products = [], refetch } = useQuery<Product[]>({
+    queryKey: ["user-products"],
+    queryFn: async () => {
+      const response = await API.products.getAll();
+      if (!response.ok) {
+        throw new Error("Failed to fetch products");
+      }
+      const data = await response.json();
+      return data.products || data || [];
+    },
     enabled: !!user,
   });
 

@@ -14,7 +14,7 @@ import { Card } from "@/components/Card";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
-import { apiRequest } from "@/lib/query-client";
+import { API } from "@/lib/api";
 
 type ProductDetailRouteProp = RouteProp<HomeStackParamList, "ProductDetail">;
 
@@ -28,16 +28,6 @@ interface Product {
   estimatedDaysRemaining?: number;
   notes?: string;
 }
-
-const DEMO_PRODUCT: Product = {
-  id: "1",
-  name: "Laundry Detergent",
-  brand: "Tide",
-  category: "Cleaning Supplies",
-  currentStock: 75,
-  estimatedDaysRemaining: 21,
-  notes: "Use for regular wash cycles",
-};
 
 function getStockColor(stock: number, theme: any) {
   if (stock >= 50) return theme.success;
@@ -55,21 +45,34 @@ export default function ProductDetailScreen() {
 
   const productId = route.params.productId;
 
-  const { data: product = DEMO_PRODUCT } = useQuery<Product>({
-    queryKey: ["/api/products", productId],
+  const { data: product, isLoading } = useQuery<Product>({
+    queryKey: ["product", productId],
+    queryFn: async () => {
+      const response = await API.products.getAll();
+      if (!response.ok) throw new Error("Failed to fetch product");
+      const data = await response.json();
+      const products = data.products || data || [];
+      return products.find((p: Product) => p.id === productId) || null;
+    },
   });
 
   const [usageAmount, setUsageAmount] = useState(10);
 
   const logUsageMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", `/api/products/${productId}/usage`, {
+      const response = await API.consumption.log({
+        productId,
         amountUsed: usageAmount,
       });
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.message || "Failed to log usage");
+      }
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["user-products"] });
+      queryClient.invalidateQueries({ queryKey: ["product", productId] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       Alert.alert("Success", "Usage logged successfully");
     },
@@ -80,10 +83,14 @@ export default function ProductDetailScreen() {
 
   const deleteProductMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("DELETE", `/api/products/${productId}`);
+      const response = await API.products.delete(productId);
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.message || "Failed to delete product");
+      }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["user-products"] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       navigation.goBack();
     },
@@ -102,6 +109,14 @@ export default function ProductDetailScreen() {
       ]
     );
   };
+
+  if (isLoading || !product) {
+    return (
+      <View style={[styles.loadingContainer, { backgroundColor: theme.backgroundRoot }]}>
+        <ThemedText type="body">Loading...</ThemedText>
+      </View>
+    );
+  }
 
   const stockColor = getStockColor(product.currentStock, theme);
 
@@ -220,6 +235,11 @@ export default function ProductDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   imageContainer: {
     width: "100%",
     height: 200,

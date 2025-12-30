@@ -3,7 +3,7 @@ import { View, StyleSheet, Pressable, Platform, ActivityIndicator, Alert } from 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { CameraView, useCameraPermissions, CameraType } from "expo-camera";
+import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
 import { Feather } from "@expo/vector-icons";
@@ -14,7 +14,7 @@ import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { ScanStackParamList } from "@/navigation/ScanStackNavigator";
-import { apiRequest } from "@/lib/query-client";
+import { API } from "@/lib/api";
 
 export default function ScanScreen() {
   const insets = useSafeAreaInsets();
@@ -70,18 +70,29 @@ export default function ScanScreen() {
 
   const processImage = async (imageUri: string, base64: string) => {
     try {
-      const response = await apiRequest("POST", "/api/products/identify", { image: base64 });
-      const data = await response.json();
-
-      navigation.navigate("AddProduct", {
-        scannedData: {
-          name: data.name || "Unknown Product",
-          brand: data.brand,
-          category: data.category,
-          imageUri,
-        },
-      });
+      const response = await API.scanning.estimateFromImage(base64);
+      
+      if (response.ok) {
+        const data = await response.json();
+        navigation.navigate("AddProduct", {
+          scannedData: {
+            name: data.name || data.productName || "Unknown Product",
+            brand: data.brand,
+            category: data.category,
+            imageUri,
+            ...data,
+          },
+        });
+      } else {
+        navigation.navigate("AddProduct", {
+          scannedData: {
+            name: "Unknown Product",
+            imageUri,
+          },
+        });
+      }
     } catch (error) {
+      console.error("Failed to identify product:", error);
       navigation.navigate("AddProduct", {
         scannedData: {
           name: "Unknown Product",

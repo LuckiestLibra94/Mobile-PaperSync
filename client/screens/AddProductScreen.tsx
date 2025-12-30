@@ -13,10 +13,9 @@ import { Button } from "@/components/Button";
 import { TextInput } from "@/components/TextInput";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useTheme } from "@/hooks/useTheme";
-import { useAuth } from "@/hooks/useAuth";
 import { Spacing, BorderRadius } from "@/constants/theme";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
-import { apiRequest } from "@/lib/query-client";
+import { API } from "@/lib/api";
 
 type AddProductRouteProp = RouteProp<HomeStackParamList, "AddProduct">;
 
@@ -37,7 +36,6 @@ export default function AddProductScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation();
   const route = useRoute<AddProductRouteProp>();
-  const { user } = useAuth();
   const queryClient = useQueryClient();
 
   const scannedData = route.params?.scannedData;
@@ -50,11 +48,15 @@ export default function AddProductScreen() {
 
   const createProductMutation = useMutation({
     mutationFn: async (productData: any) => {
-      const response = await apiRequest("POST", "/api/products", productData);
+      const response = await API.products.findOrCreate(productData);
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.message || "Failed to create product");
+      }
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["user-products"] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       navigation.goBack();
     },
@@ -75,7 +77,6 @@ export default function AddProductScreen() {
       category: category || null,
       notes: notes.trim() || null,
       imageUrl: scannedData?.imageUri || null,
-      userId: user?.id,
       currentStock: 100,
       totalAmount: 100,
     });
