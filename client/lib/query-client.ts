@@ -1,19 +1,15 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
+const API_BASE_URL = __DEV__ 
+  ? "https://9bc0f65d-c035-4fee-8e6f-a80fb025aea1-00-ay8xy3w7nvs8.spock.replit.dev"
+  : "https://www.consume-mate.com";
+
 /**
- * Gets the base URL for the Express API server (e.g., "http://localhost:3000")
+ * Gets the base URL for the Consume-Mate API server
  * @returns {string} The API base URL
  */
 export function getApiUrl(): string {
-  let host = process.env.EXPO_PUBLIC_DOMAIN;
-
-  if (!host) {
-    throw new Error("EXPO_PUBLIC_DOMAIN is not set");
-  }
-
-  let url = new URL(`https://${host}`);
-
-  return url.href;
+  return API_BASE_URL;
 }
 
 async function throwIfResNotOk(res: Response) {
