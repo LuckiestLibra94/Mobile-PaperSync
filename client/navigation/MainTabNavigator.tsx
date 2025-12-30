@@ -2,13 +2,18 @@ import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
-import { Platform, StyleSheet } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import HomeStackNavigator from "@/navigation/HomeStackNavigator";
+import ScanStackNavigator from "@/navigation/ScanStackNavigator";
+import RewardsStackNavigator from "@/navigation/RewardsStackNavigator";
 import ProfileStackNavigator from "@/navigation/ProfileStackNavigator";
 import { useTheme } from "@/hooks/useTheme";
+import { Spacing, Colors } from "@/constants/theme";
 
 export type MainTabParamList = {
   HomeTab: undefined;
+  ScanTab: undefined;
+  RewardsTab: undefined;
   ProfileTab: undefined;
 };
 
@@ -21,7 +26,7 @@ export default function MainTabNavigator() {
     <Tab.Navigator
       initialRouteName="HomeTab"
       screenOptions={{
-        tabBarActiveTintColor: theme.tabIconSelected,
+        tabBarActiveTintColor: theme.accent,
         tabBarInactiveTintColor: theme.tabIconDefault,
         tabBarStyle: {
           position: "absolute",
@@ -31,6 +36,11 @@ export default function MainTabNavigator() {
           }),
           borderTopWidth: 0,
           elevation: 0,
+          height: 50 + (Platform.OS === "ios" ? 34 : 0),
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: "500",
         },
         tabBarBackground: () =>
           Platform.OS === "ios" ? (
@@ -50,6 +60,26 @@ export default function MainTabNavigator() {
           title: "Home",
           tabBarIcon: ({ color, size }) => (
             <Feather name="home" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="ScanTab"
+        component={ScanStackNavigator}
+        options={{
+          title: "Scan",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="camera" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="RewardsTab"
+        component={RewardsStackNavigator}
+        options={{
+          title: "Rewards",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="gift" size={size} color={color} />
           ),
         }}
       />
