@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Pressable, ViewStyle } from "react-native";
+import { StyleSheet, Pressable, ViewStyle, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -9,15 +9,17 @@ import Animated, {
 
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius, Shadows } from "@/constants/theme";
 
 interface CardProps {
-  elevation?: number;
+  elevation?: 0 | 1 | 2 | 3;
   title?: string;
   description?: string;
   children?: React.ReactNode;
   onPress?: () => void;
   style?: ViewStyle;
+  headerStyle?: ViewStyle;
+  contentStyle?: ViewStyle;
 }
 
 const springConfig: WithSpringConfig = {
@@ -33,6 +35,8 @@ const getBackgroundColorForElevation = (
   theme: any,
 ): string => {
   switch (elevation) {
+    case 0:
+      return theme.backgroundRoot;
     case 1:
       return theme.backgroundDefault;
     case 2:
@@ -40,7 +44,7 @@ const getBackgroundColorForElevation = (
     case 3:
       return theme.backgroundTertiary;
     default:
-      return theme.backgroundRoot;
+      return theme.backgroundDefault;
   }
 };
 
@@ -53,8 +57,10 @@ export function Card({
   children,
   onPress,
   style,
+  headerStyle,
+  contentStyle,
 }: CardProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const scale = useSharedValue(1);
 
   const cardBackgroundColor = getBackgroundColorForElevation(elevation, theme);
@@ -64,51 +70,111 @@ export function Card({
   }));
 
   const handlePressIn = () => {
-    scale.value = withSpring(0.98, springConfig);
+    if (onPress) {
+      scale.value = withSpring(0.98, springConfig);
+    }
   };
 
   const handlePressOut = () => {
-    scale.value = withSpring(1, springConfig);
+    if (onPress) {
+      scale.value = withSpring(1, springConfig);
+    }
   };
 
+  const cardBorderColor = isDark ? "#1F2329" : theme.border;
+
+  const content = (
+    <>
+      {(title || description) ? (
+        <View style={[styles.cardHeader, headerStyle]}>
+          {title ? (
+            <ThemedText type="h4" style={styles.cardTitle}>
+              {title}
+            </ThemedText>
+          ) : null}
+          {description ? (
+            <ThemedText type="small" style={[styles.cardDescription, { color: theme.textSecondary }]}>
+              {description}
+            </ThemedText>
+          ) : null}
+        </View>
+      ) : null}
+      {children ? (
+        <View style={[styles.cardContent, contentStyle]}>
+          {children}
+        </View>
+      ) : null}
+    </>
+  );
+
+  if (onPress) {
+    return (
+      <AnimatedPressable
+        onPress={onPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        style={[
+          styles.card,
+          Shadows.card,
+          {
+            backgroundColor: cardBackgroundColor,
+            borderColor: cardBorderColor,
+          },
+          animatedStyle,
+          style,
+        ]}
+      >
+        {content}
+      </AnimatedPressable>
+    );
+  }
+
   return (
-    <AnimatedPressable
-      onPress={onPress}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
+    <View
       style={[
         styles.card,
+        Shadows.card,
         {
           backgroundColor: cardBackgroundColor,
+          borderColor: cardBorderColor,
         },
-        animatedStyle,
         style,
       ]}
     >
-      {title ? (
-        <ThemedText type="h4" style={styles.cardTitle}>
-          {title}
-        </ThemedText>
-      ) : null}
-      {description ? (
-        <ThemedText type="small" style={styles.cardDescription}>
-          {description}
-        </ThemedText>
-      ) : null}
-      {children}
-    </AnimatedPressable>
+      {content}
+    </View>
   );
+}
+
+export function CardHeader({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
+  return <View style={[styles.cardHeader, style]}>{children}</View>;
+}
+
+export function CardContent({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
+  return <View style={[styles.cardContent, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   card: {
-    padding: Spacing.xl,
-    borderRadius: BorderRadius["2xl"],
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  cardHeader: {
+    paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.xl,
+    paddingBottom: 6,
+    gap: 6,
+  },
+  cardContent: {
+    paddingHorizontal: Spacing.xl,
+    paddingTop: 0,
+    paddingBottom: Spacing.xl,
   },
   cardTitle: {
-    marginBottom: Spacing.sm,
+    marginBottom: 0,
   },
   cardDescription: {
-    opacity: 0.7,
+    marginTop: 0,
   },
 });

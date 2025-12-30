@@ -1,167 +1,231 @@
 # Consume-Mate Mobile Design Guidelines
 
-## Brand & Visual System
+Complete design specifications for React Native mobile app matching the consume-mate.com web application.
 
-### Color Palette
-- **Primary**: White (#FFFFFF) backgrounds
-- **Accent**: Professional blue/teal for CTAs and active states
-- **Text**: Dark gray (#1A1A1A) primary, medium gray (#6B7280) secondary
-- **Status Colors**: Green (50-100% stock), Orange (10-49% stock), Red (0-9% stock with pulse)
-- **Surface**: Light gray (#F9FAFB) cards, dividers (#E5E7EB)
+---
 
-### Typography (SF Pro iOS / Roboto Android)
-- **H1**: 28-32pt, weight 700 | **H2**: 24pt, 600 | **H3**: 20pt, 600
-- **Body**: 16pt primary, 14pt secondary | **Labels**: 12-14pt medium
-- **Buttons**: 16-18pt, weight 600, sentence case
-- **Line height**: 1.5x body, 1.2x headings
+## Color System
 
-### Icons & Images
-- Feather icons (@expo/vector-icons): 24px standard, 20px small, 32px featured
-- Product images: 8px border radius, 1:1 or 4:3 aspect ratio
-- NO emojis—maintain professional appearance
+### Brand Colors
+| Token | Light Mode | Dark Mode | Usage |
+|-------|-----------|-----------|-------|
+| Primary (Orange) | `#C2410C` | `#C2410C` | Primary CTAs, active states, accent highlights |
+| Secondary (Blue) | `#1D4ED8` | `#1D4ED8` | Information, links, secondary actions |
+| Destructive (Red) | `#DC2626` | `#DC2626` | Errors, warnings, delete actions |
+
+### Background Colors
+| Token | Light Mode | Dark Mode |
+|-------|-----------|-----------|
+| Background Root | `#FFFFFF` | `#131518` |
+| Background Default | `#F9FAFB` | `#181B1F` |
+| Background Secondary | `#F5F6F7` | `#22262C` |
+| Background Tertiary | `#EEEFF1` | `#282D34` |
+
+### Text Colors
+| Token | Light Mode | Dark Mode |
+|-------|-----------|-----------|
+| Text Primary | `#151617` | `#FAFAFA` |
+| Text Secondary | `#6B7280` | `#9CA3AF` |
+
+### Border Colors
+| Token | Light Mode | Dark Mode |
+|-------|-----------|-----------|
+| Border | `#E5E7EB` | `#282D34` |
+| Card Border | `#E5E7EB` | `#1F2329` |
+| Input Border | `#D1D5DB` | `#353C45` |
+
+### Status Colors
+| Status | Color | Usage |
+|--------|-------|-------|
+| Success/Plenty | `#22C55E` | Stock >= 50% |
+| Warning/Reorder Soon | `#C2410C` | Stock 20-49% |
+| Error/Urgent | `#DC2626` | Stock < 20% |
+| Star Rating | `#F59E0B` | Points, ratings |
+
+---
+
+## Typography
+
+### Font Family
+- **Primary**: Inter (system fallback on native: SF Pro iOS, Roboto Android)
+- **Fallbacks**: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif
+
+### Text Hierarchy
+| Purpose | Size | Weight | Line Height | Letter Spacing |
+|---------|------|--------|-------------|----------------|
+| Page Title | 30px | 700 | 36px | -0.5 |
+| Section Header | 20px | 600 | 28px | 0 |
+| Product Name | 18px | 600 | 24px | 0 |
+| Data Label | 14px | 500 | 20px | 0 |
+| Key Metric | 30px | 700 | 36px | 0 |
+| Secondary Value | 16px | 600 | 22px | 0 |
+| Body Text | 16px | 400 | 24px | 0 |
+| Helper Text | 12px | 400 | 16px | 0 |
+| Button Text | 14px | 600 | 20px | 0 |
+| Badge Text | 12px | 600 | 16px | 0 |
+
+---
+
+## Spacing System
+
+Base unit: **4px**
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| xs | 4px | Tight inline spacing |
+| sm | 8px | Icon margins, small gaps |
+| md | 12px | Standard component padding |
+| base | 16px | Card padding, section gaps |
+| lg | 20px | Large component padding |
+| xl | 24px | Section separation |
+| 2xl | 32px | Page padding (mobile) |
+| 3xl | 48px | Large section breaks |
+
+### Common Patterns
+- Card padding: 24px (all sides)
+- Card header padding: 24px horizontal, 24px top, 6px bottom
+- Card content padding: 24px horizontal, 0 top, 24px bottom
+- List item vertical padding: 12px
+- Form field vertical spacing: 16px
+- Section gaps: 32px
+- Screen horizontal padding: 16px (mobile)
+
+---
+
+## Border Radius
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| sm | 4px | Small badges, chips |
+| md | 8px | Buttons, inputs, cards |
+| lg | 12px | Cards, modals |
+| xl | 16px | Large cards |
+| full | 9999px | Circular avatars, pills |
+
+---
+
+## Shadow System
+
+### iOS Shadows
+```javascript
+sm: { shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2 }
+md: { shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.1, shadowRadius: 6 }
+lg: { shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.1, shadowRadius: 15 }
+```
+
+### Android Elevation
+```javascript
+sm: 2, md: 4, lg: 8
+```
+
+---
+
+## Component Specifications
+
+### Buttons
+| Size | Min Height | Padding H | Padding V | Font Size |
+|------|------------|-----------|-----------|-----------|
+| sm | 32px | 12px | 8px | 12px |
+| default | 36px | 16px | 10px | 14px |
+| lg | 40px | 32px | 12px | 14px |
+| icon | 36x36px | 0 | 0 | - |
+
+- Border radius: 8px
+- Primary: Orange background (#C2410C), white text
+- Secondary: Blue background (#1D4ED8), white text
+- Destructive: Red background (#DC2626), white text
+- Outline: Transparent with subtle border
+- Ghost: Transparent, no border
+
+### Cards
+- Border radius: 12px
+- Border: 1px solid (light: #E5E7EB, dark: #1F2329)
+- Shadow: subtle drop shadow (sm level)
+- Background: #FFFFFF (light), #181B1F (dark)
+- Header padding: 24px horizontal, 24px top, 6px bottom
+- Content padding: 24px horizontal, 0 top, 24px bottom
+
+### Input Fields
+- Standard height: 40px
+- Large height: 56px (calibration screens)
+- Border radius: 8px
+- Border: 1px solid (light: #D1D5DB, dark: #353C45)
+- Focus border: Primary orange (#C2410C), 2px width
+
+### Badges
+- Padding: 10px horizontal, 2px vertical
+- Border radius: 8px
+- Font: 12px, weight 600
+
+### Progress Bar (Status Indicator)
+- Height: 8px
+- Border radius: 4px
+- Colors: Plenty (#22C55E), Reorder Soon (#C2410C), Urgent (#DC2626)
+
+---
 
 ## Navigation
 
-### Tab Bar (5 tabs, 50px + safe area)
-Left to right: **Home** | **Scan** | **Add Product (CENTER)** | **Rewards** | **Profile**
-- Icons: 24px, active with accent color
-- Labels: 11pt, iOS shows on active only
-- Background: White with subtle top border
+### Tab Bar (5 tabs)
+- Height: 64px + safe area inset
+- Background: Card background color
+- Active icon: Primary orange (#C2410C)
+- Inactive icon: Muted foreground (#6B7280)
+- Tab order: Home | Scan | Add Product (center) | Rewards | Profile
 
-### Headers
-- Title: 20pt bold, centered (iOS) or left (Android)
-- Back: Always left with chevron/arrow
+### Header Bar
+- Height: 64px
+- Background: Card background with bottom border
+- Title: 20pt bold
 - Actions: Right side, icon-based
-- Search bar: 40px height, rounded, below header when needed
-- Padding: Safe area + 16px
 
-## Core Screens
+---
 
-### 1. Home/Inventory
-- Search bar (persistent, 40px)
-- Filter chips: All, Running Low, Plenty, Categories (horizontal scroll)
-- Product cards: White background, 8px radius, subtle shadow
-  - Left: Product image | Center: Name, brand | Right: Depletion indicator
-  - Progress bar with color coding (green/orange/red)
-- FAB (bottom-right): "+" add product, shadow (0,2,0.10,2)
-- Safe area insets: top (header + 16px), bottom (tabBar + 16px)
+## Touch Targets
+- Minimum tap target: 44x44px (iOS HIG)
+- Apply to all interactive elements
 
-### 2. Scan/Add Product
-- Full-screen camera with center reticle
-- Transparent header: "X" close (left), flashlight (right)
-- Bottom action sheet (16px top radius):
-  - Primary: "Capture Photo" button (56px height, accent)
-  - Secondary: "Choose from Gallery" (text button)
-  - Tips: "Center the product label in frame"
-- Post-capture: Loading overlay → slide-up results modal with editable fields
-- Camera: 3:4 or 9:16 ratio, haptic on capture
+---
 
-### 3. Product Detail
-- Hero: Product image (200px), gradient overlay, back button on image
-- Scrollable content:
-  - Name (editable on tap), brand, category, size
-  - Depletion status card: Visual indicator + "X days remaining"
-  - Usage history: Chart/list
-  - "Log Usage" button: Full-width minus 32px margin
-  - "Reorder" button: Secondary style if low stock
-  - Delete: Nested in overflow menu (⋯)
+## Interaction States
 
-### 4. Rewards
-- Hero card: Points balance (48pt number), 160px height, 12px radius, gradient/accent
-- "Redeem Points" section: Grid of gift card options (image, brand, points, button)
-- "How to Earn More": Small action cards
-- Transaction history: Collapsible list/separate tab
+### Press States
+- Opacity: 0.9
+- Scale: 0.98
+- Duration: 100-150ms
 
-### 5. Profile/Settings
-- User card: 80px circle avatar, name (editable), points summary
-- Grouped lists:
-  - **Account**: Email, password, notifications
-  - **Household**: Family members, invite, permissions
-  - **Preferences**: Theme, units, reminder frequency
-  - **Support**: Help, privacy, terms
-  - **Actions**: Log out (red text), delete account (nested)
+### Disabled State
+- Opacity: 0.5
+- Pointer events: none
 
-## Authentication
+---
 
-**Login Screen**:
-- Logo top-center
-- SSO: Apple Sign-In (iOS required), Google
-- Divider: "or"
-- Email/password fields
-- "Forgot password?" link
-- "Sign up" CTA bottom
+## Icons
+Use **Feather** icons from @expo/vector-icons
 
-**Sign Up**: Match login style, add privacy/terms checkboxes  
-**Account Actions**: Log out (confirmation alert), delete (double confirmation)
+### Common Icons
+- Navigation: Home, Package, ShoppingCart, Plus, Search
+- Actions: Settings, User, Bell, Calendar, TrendingUp
+- Controls: Check, X, ChevronRight, ChevronDown
+- Functions: Edit, Trash2, MoreVertical, Filter
+- Features: Camera, Scan, RefreshCw
 
-## Components
+### Sizes
+- Small: 16px
+- Default: 20px
+- Large: 24px
+- Hero/Empty State: 48-64px
 
-### Buttons
-- **Primary**: Full-width minus 32px, 48-52px height, 8px radius, accent background, white text, press shadow
-- **Secondary**: Same size, white background, accent border/text
-- **Text**: No background, accent text, 44px min touch target
-- **FAB**: 56px circle, accent, white icon, shadow (0,2,0.10,2)
-- All: 0.6 opacity on press, haptic feedback
+---
 
-### Cards
-- White background, 8-12px radius
-- Shadow: (0,1,0.05,3) non-floating
-- Padding: 16px internal
-- Dividers: 1px light gray between list items
+## Animation Guidelines
+- Duration: 200-300ms for micro-interactions
+- Easing: Use native driver, ease-in-out
+- Use spring animations for interactive elements
 
-### Forms
-- Inputs: 48px height, 8px radius, 1px gray border, accent on focus
-- Labels: Above field, 12pt medium, secondary color
-- Errors: Red border + helper text
-- Actions: Cancel (header left) + Submit (header right) OR both below form (primary + secondary)
-
-### Lists
-- Items: 64-72px height
-- Left: Icon/image (40px) | Center: Primary (16pt) + secondary (14pt gray) | Right: Chevron
-- Dividers: 1px gray, inset left
-
-## Interactions
-
-### Animations (all platform-specific)
-- Screens: Slide right (iOS), fade/slide up (Android), 300ms
-- Modals: Slide up, 250ms spring
-- Buttons: Scale 0.95, 100ms
-- Success: Checkmark + haptic
-- Loading: Skeleton screens or pulse
-- Pull-to-refresh: Native behavior
-
-### Gestures
-- Swipe back (iOS standard)
-- Swipe actions: Delete (red), Edit (blue) on left swipe
-- Long-press: Context menus
-- Pinch-to-zoom: Product images
-- Pull-down: Refresh
-
-### Feedback
-- Haptic: Light (taps), medium (success), heavy (errors)
-- Toasts: Bottom (above tabBar + 16px), 4s auto-dismiss
-- Alerts: System-style for destructive actions
-- Loading: Spinner with message if >1s
-
-## Onboarding
-
-1. Welcome: Value prop "Track. Reorder. Get Rewarded."
-2. Features (3-4 screens): AI Scanning, Smart Predictions, Earn Rewards
-3. Permissions: Camera, notifications (with context)
-4. Sign up/login
-
-**Style**: Full-screen illustrations, minimal text, swipe-next, skip (top-right), progress dots (bottom)
-
-## Accessibility
-
-- Touch targets: 44x44pt (iOS), 48x48dp (Android) minimum
-- Contrast: WCAG AA (4.5:1 text)
-- Dynamic type: Support system text scaling
-- VoiceOver/TalkBack: Label all interactive elements, logical focus order
-- Reduce motion: Respect system preference
-- Spacing: 8px minimum between interactive elements
+---
 
 ## Platform-Specific
 
-**iOS**: SF Symbols, swipe-back enabled, bottom sheets with grab handle, haptics throughout  
-**Android**: Material ripples, hardware back support, FABs for primary actions, optional nav drawer
+**iOS**: SF Symbols available, swipe-back enabled, bottom sheets with grab handle, haptics throughout
+**Android**: Material ripples, hardware back support, FABs for primary actions

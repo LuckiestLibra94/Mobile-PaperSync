@@ -1,45 +1,54 @@
 import { Platform } from "react-native";
 
-const tintColorLight = "#0D9488";
-const tintColorDark = "#14B8A6";
+const primaryLight = "#C2410C";
+const primaryDark = "#C2410C";
+const secondaryColor = "#1D4ED8";
 
 export const Colors = {
   light: {
-    text: "#1A1A1A",
+    text: "#151617",
     textSecondary: "#6B7280",
     buttonText: "#FFFFFF",
-    tabIconDefault: "#9CA3AF",
-    tabIconSelected: tintColorLight,
-    link: tintColorLight,
-    accent: tintColorLight,
-    accentLight: "#CCFBF1",
+    tabIconDefault: "#6B7280",
+    tabIconSelected: primaryLight,
+    link: primaryLight,
+    accent: primaryLight,
+    accentLight: "#FFF7ED",
+    secondary: secondaryColor,
+    secondaryLight: "#EFF6FF",
     backgroundRoot: "#FFFFFF",
     backgroundDefault: "#F9FAFB",
-    backgroundSecondary: "#F3F4F6",
-    backgroundTertiary: "#E5E7EB",
+    backgroundSecondary: "#F5F6F7",
+    backgroundTertiary: "#EEEFF1",
     border: "#E5E7EB",
+    borderInput: "#D1D5DB",
     success: "#22C55E",
-    warning: "#F59E0B",
-    error: "#EF4444",
+    warning: "#C2410C",
+    error: "#DC2626",
+    star: "#F59E0B",
     cardShadow: "rgba(0,0,0,0.05)",
   },
   dark: {
-    text: "#ECEDEE",
-    textSecondary: "#9BA1A6",
+    text: "#FAFAFA",
+    textSecondary: "#9CA3AF",
     buttonText: "#FFFFFF",
     tabIconDefault: "#6B7280",
-    tabIconSelected: tintColorDark,
-    link: tintColorDark,
-    accent: tintColorDark,
-    accentLight: "#134E4A",
-    backgroundRoot: "#1F2123",
-    backgroundDefault: "#2A2C2E",
-    backgroundSecondary: "#353739",
-    backgroundTertiary: "#404244",
-    border: "#404244",
+    tabIconSelected: primaryDark,
+    link: primaryDark,
+    accent: primaryDark,
+    accentLight: "#431407",
+    secondary: secondaryColor,
+    secondaryLight: "#1E3A5F",
+    backgroundRoot: "#131518",
+    backgroundDefault: "#181B1F",
+    backgroundSecondary: "#22262C",
+    backgroundTertiary: "#282D34",
+    border: "#282D34",
+    borderInput: "#353C45",
     success: "#22C55E",
-    warning: "#F59E0B",
-    error: "#EF4444",
+    warning: "#C2410C",
+    error: "#DC2626",
+    star: "#F59E0B",
     cardShadow: "rgba(0,0,0,0.3)",
   },
 };
@@ -48,74 +57,131 @@ export const Spacing = {
   xs: 4,
   sm: 8,
   md: 12,
-  lg: 16,
-  xl: 20,
-  "2xl": 24,
-  "3xl": 32,
-  "4xl": 40,
-  "5xl": 48,
-  inputHeight: 48,
-  buttonHeight: 52,
-  fabSize: 56,
-  iconSmall: 20,
-  iconMedium: 24,
-  iconLarge: 32,
-  avatarSmall: 40,
-  avatarMedium: 64,
-  avatarLarge: 80,
-};
-
-export const BorderRadius = {
-  xs: 8,
-  sm: 12,
-  md: 16,
+  base: 16,
   lg: 20,
   xl: 24,
   "2xl": 32,
-  "3xl": 40,
+  "3xl": 48,
+  inputHeight: 40,
+  inputHeightLarge: 56,
+  buttonHeight: 36,
+  buttonHeightLg: 40,
+  fabSize: 56,
+  iconSmall: 16,
+  iconDefault: 20,
+  iconLarge: 24,
+  iconHero: 64,
+  avatarSmall: 40,
+  avatarMedium: 64,
+  avatarLarge: 80,
+  productImageSmall: 80,
+  productImageLarge: 128,
+};
+
+export const BorderRadius = {
+  sm: 4,
+  md: 8,
+  lg: 12,
+  xl: 16,
   full: 9999,
 };
 
 export const Typography = {
-  h1: {
-    fontSize: 32,
+  pageTitle: {
+    fontSize: 30,
     fontWeight: "700" as const,
+    lineHeight: 36,
+    letterSpacing: -0.5,
   },
-  h2: {
-    fontSize: 28,
-    fontWeight: "700" as const,
-  },
-  h3: {
-    fontSize: 24,
-    fontWeight: "600" as const,
-  },
-  h4: {
+  sectionHeader: {
     fontSize: 20,
     fontWeight: "600" as const,
+    lineHeight: 28,
+  },
+  productName: {
+    fontSize: 18,
+    fontWeight: "600" as const,
+    lineHeight: 24,
+  },
+  dataLabel: {
+    fontSize: 14,
+    fontWeight: "500" as const,
+    lineHeight: 20,
+  },
+  keyMetric: {
+    fontSize: 30,
+    fontWeight: "700" as const,
+    lineHeight: 36,
+  },
+  secondaryValue: {
+    fontSize: 16,
+    fontWeight: "600" as const,
+    lineHeight: 22,
   },
   body: {
     fontSize: 16,
     fontWeight: "400" as const,
+    lineHeight: 24,
+  },
+  helper: {
+    fontSize: 12,
+    fontWeight: "400" as const,
+    lineHeight: 16,
+  },
+  buttonText: {
+    fontSize: 14,
+    fontWeight: "600" as const,
+    lineHeight: 20,
+  },
+  badge: {
+    fontSize: 12,
+    fontWeight: "600" as const,
+    lineHeight: 16,
+  },
+  h1: {
+    fontSize: 30,
+    fontWeight: "700" as const,
+    lineHeight: 36,
+  },
+  h2: {
+    fontSize: 24,
+    fontWeight: "700" as const,
+    lineHeight: 32,
+  },
+  h3: {
+    fontSize: 20,
+    fontWeight: "600" as const,
+    lineHeight: 28,
+  },
+  h4: {
+    fontSize: 18,
+    fontWeight: "600" as const,
+    lineHeight: 24,
   },
   small: {
     fontSize: 14,
     fontWeight: "400" as const,
+    lineHeight: 20,
   },
   caption: {
     fontSize: 12,
     fontWeight: "500" as const,
+    lineHeight: 16,
   },
   button: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "600" as const,
+    lineHeight: 20,
   },
   link: {
     fontSize: 16,
     fontWeight: "400" as const,
+    lineHeight: 24,
   },
   points: {
     fontSize: 48,
     fontWeight: "700" as const,
+    lineHeight: 56,
   },
 };
 
@@ -133,27 +199,74 @@ export const Fonts = Platform.select({
     mono: "monospace",
   },
   web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+    sans: "Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     serif: "Georgia, 'Times New Roman', serif",
-    rounded:
-      "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
+    rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
     mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
   },
 });
 
 export const Shadows = {
+  sm: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  md: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  lg: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 15,
+    elevation: 8,
+  },
   card: {
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
-    shadowRadius: 3,
+    shadowRadius: 2,
     elevation: 2,
   },
   fab: {
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
-    shadowRadius: 4,
+    shadowRadius: 6,
     elevation: 4,
+  },
+};
+
+export const ButtonSizes = {
+  sm: {
+    minHeight: 32,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    fontSize: 12,
+  },
+  default: {
+    minHeight: 36,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    fontSize: 14,
+  },
+  lg: {
+    minHeight: 40,
+    paddingHorizontal: 32,
+    paddingVertical: 12,
+    fontSize: 14,
+  },
+  icon: {
+    minHeight: 36,
+    width: 36,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
   },
 };
