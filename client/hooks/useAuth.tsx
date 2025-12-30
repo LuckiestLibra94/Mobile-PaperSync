@@ -60,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     try {
-      const response = await apiRequest("POST", "/api/auth/login", { email, password });
+      const response = await apiRequest("POST", "/api/mobile/auth/login", { email, password });
       const data = await response.json();
       
       await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.user));
@@ -73,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signup = async (username: string, email: string, password: string) => {
     try {
-      const response = await apiRequest("POST", "/api/auth/signup", { username, email, password });
+      const response = await apiRequest("POST", "/api/mobile/auth/signup", { username, email, password });
       const data = await response.json();
       
       await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.user));

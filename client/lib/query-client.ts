@@ -2,7 +2,7 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
 const API_BASE_URL = __DEV__ 
   ? "https://9bc0f65d-c035-4fee-8e6f-a80fb025aea1-00-ay8xy3w7nvs8.spock.replit.dev"
-  : "https://www.consume-mate.com";
+  : "https://consume-mate.replit.app";
 
 /**
  * Gets the base URL for the Consume-Mate API server
