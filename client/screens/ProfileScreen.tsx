@@ -1,5 +1,5 @@
 import React from "react";
-import { View, StyleSheet, Pressable, Alert } from "react-native";
+import { View, StyleSheet, Pressable, Alert, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -7,13 +7,12 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 
 import { ThemedText } from "@/components/ThemedText";
-import { Card } from "@/components/Card";
-import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
-import { Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius, Shadows } from "@/constants/theme";
 import { ProfileStackParamList } from "@/navigation/ProfileStackNavigator";
 
 interface MenuItemProps {
@@ -26,18 +25,18 @@ interface MenuItemProps {
 }
 
 function MenuItem({ icon, title, subtitle, onPress, showArrow = true, destructive = false }: MenuItemProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
 
   return (
     <Pressable
-      style={[styles.menuItem, { borderBottomColor: theme.border }]}
+      style={[styles.menuItem, { borderBottomColor: isDark ? "#1F2329" : theme.border }]}
       onPress={onPress}
     >
-      <View style={[styles.menuIcon, { backgroundColor: destructive ? `${theme.error}20` : theme.accentLight }]}>
-        <Feather name={icon} size={20} color={destructive ? theme.error : theme.accent} />
+      <View style={[styles.menuIcon, { backgroundColor: destructive ? `${theme.error}15` : theme.accentLight }]}>
+        <Feather name={icon} size={18} color={destructive ? theme.error : theme.accent} />
       </View>
       <View style={styles.menuContent}>
-        <ThemedText type="body" style={[destructive && { color: theme.error }]}>
+        <ThemedText type="body" style={[{ fontWeight: "500" }, destructive && { color: theme.error }]}>
           {title}
         </ThemedText>
         {subtitle ? (
@@ -47,7 +46,7 @@ function MenuItem({ icon, title, subtitle, onPress, showArrow = true, destructiv
         ) : null}
       </View>
       {showArrow ? (
-        <Feather name="chevron-right" size={20} color={theme.textSecondary} />
+        <Feather name="chevron-right" size={18} color={theme.textSecondary} />
       ) : null}
     </Pressable>
   );
@@ -57,7 +56,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const { user, logout } = useAuth();
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
 
@@ -73,25 +72,28 @@ export default function ProfileScreen() {
   };
 
   return (
-    <KeyboardAwareScrollViewCompat
+    <ScrollView
       style={{ flex: 1, backgroundColor: theme.backgroundRoot }}
       contentContainerStyle={{
         paddingTop: headerHeight + Spacing.xl,
         paddingBottom: tabBarHeight + Spacing.xl,
-        paddingHorizontal: Spacing.lg,
+        paddingHorizontal: Spacing.base,
       }}
       scrollIndicatorInsets={{ bottom: insets.bottom }}
     >
-      <Card elevation={1} style={styles.profileCard}>
-        <View style={[styles.avatar, { backgroundColor: theme.accentLight }]}>
+      <View style={[styles.profileCard, Shadows.sm, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
+        <LinearGradient
+          colors={isDark ? ["#7C2D12", "#C2410C"] : ["#C2410C", "#EA580C"]}
+          style={styles.avatar}
+        >
           {user?.avatarUrl ? (
             <Image source={{ uri: user.avatarUrl }} style={styles.avatarImage} contentFit="cover" />
           ) : (
-            <ThemedText type="h2" style={{ color: theme.accent }}>
+            <ThemedText type="h2" style={{ color: "#FFFFFF" }}>
               {user?.displayName?.[0] || user?.username?.[0] || "U"}
             </ThemedText>
           )}
-        </View>
+        </LinearGradient>
 
         <ThemedText type="h4" style={styles.userName}>
           {user?.displayName || user?.username || "User"}
@@ -100,19 +102,19 @@ export default function ProfileScreen() {
           {user?.email || "user@example.com"}
         </ThemedText>
 
-        <View style={styles.pointsBadge}>
+        <View style={[styles.pointsBadge, { backgroundColor: theme.accentLight }]}>
           <Feather name="award" size={16} color={theme.accent} />
-          <ThemedText type="body" style={{ color: theme.accent, marginLeft: Spacing.xs, fontWeight: "600" }}>
+          <ThemedText type="body" style={{ color: theme.accent, marginLeft: Spacing.xs, fontWeight: "700" }}>
             {user?.points?.toLocaleString() || 0} points
           </ThemedText>
         </View>
-      </Card>
+      </View>
 
       <View style={styles.section}>
         <ThemedText type="caption" style={[styles.sectionTitle, { color: theme.textSecondary }]}>
           ACCOUNT
         </ThemedText>
-        <Card elevation={1} style={styles.menuCard}>
+        <View style={[styles.menuCard, Shadows.sm, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
           <MenuItem
             icon="user"
             title="Edit Profile"
@@ -129,14 +131,14 @@ export default function ProfileScreen() {
             title="Privacy & Security"
             onPress={() => {}}
           />
-        </Card>
+        </View>
       </View>
 
       <View style={styles.section}>
         <ThemedText type="caption" style={[styles.sectionTitle, { color: theme.textSecondary }]}>
           HOUSEHOLD
         </ThemedText>
-        <Card elevation={1} style={styles.menuCard}>
+        <View style={[styles.menuCard, Shadows.sm, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
           <MenuItem
             icon="users"
             title="Family Members"
@@ -148,14 +150,14 @@ export default function ProfileScreen() {
             title="Invite Members"
             onPress={() => {}}
           />
-        </Card>
+        </View>
       </View>
 
       <View style={styles.section}>
         <ThemedText type="caption" style={[styles.sectionTitle, { color: theme.textSecondary }]}>
           PREFERENCES
         </ThemedText>
-        <Card elevation={1} style={styles.menuCard}>
+        <View style={[styles.menuCard, Shadows.sm, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
           <MenuItem
             icon="settings"
             title="Settings"
@@ -171,11 +173,11 @@ export default function ProfileScreen() {
             title="Terms & Privacy"
             onPress={() => {}}
           />
-        </Card>
+        </View>
       </View>
 
       <View style={styles.section}>
-        <Card elevation={1} style={styles.menuCard}>
+        <View style={[styles.menuCard, Shadows.sm, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
           <MenuItem
             icon="log-out"
             title="Log Out"
@@ -183,26 +185,29 @@ export default function ProfileScreen() {
             showArrow={false}
             destructive
           />
-        </Card>
+        </View>
       </View>
 
       <ThemedText type="caption" style={[styles.version, { color: theme.textSecondary }]}>
-        Version 1.0.0
+        consume-mate v1.0.0
       </ThemedText>
-    </KeyboardAwareScrollViewCompat>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   profileCard: {
     alignItems: "center",
-    paddingVertical: Spacing["2xl"],
+    paddingVertical: Spacing.xl,
+    paddingHorizontal: Spacing.xl,
     marginBottom: Spacing.xl,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
   },
   avatar: {
-    width: Spacing.avatarLarge,
-    height: Spacing.avatarLarge,
-    borderRadius: Spacing.avatarLarge / 2,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: Spacing.md,
@@ -219,7 +224,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginTop: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.base,
     paddingVertical: Spacing.sm,
     borderRadius: BorderRadius.full,
   },
@@ -229,16 +234,19 @@ const styles = StyleSheet.create({
   sectionTitle: {
     marginBottom: Spacing.sm,
     marginLeft: Spacing.sm,
+    fontWeight: "600",
+    letterSpacing: 0.5,
   },
   menuCard: {
-    padding: 0,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
     overflow: "hidden",
   },
   menuItem: {
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.base,
     borderBottomWidth: 1,
   },
   menuIcon: {

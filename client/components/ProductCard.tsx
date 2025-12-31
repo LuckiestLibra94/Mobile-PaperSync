@@ -11,7 +11,7 @@ import Animated, {
 
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius, Shadows } from "@/constants/theme";
 
 interface Product {
   id: string;
@@ -49,11 +49,18 @@ function getStockLabel(stock: number) {
   return "Running Out";
 }
 
+function getStockBgColor(stock: number, isDark: boolean) {
+  if (stock >= 50) return isDark ? "rgba(34, 197, 94, 0.15)" : "rgba(34, 197, 94, 0.1)";
+  if (stock >= 20) return isDark ? "rgba(194, 65, 12, 0.15)" : "rgba(194, 65, 12, 0.1)";
+  return isDark ? "rgba(220, 38, 38, 0.15)" : "rgba(220, 38, 38, 0.1)";
+}
+
 export function ProductCard({ product, onPress }: ProductCardProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const scale = useSharedValue(1);
 
   const stockColor = getStockColor(product.currentStock, theme);
+  const stockBgColor = getStockBgColor(product.currentStock, isDark);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -74,7 +81,11 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
       onPressOut={handlePressOut}
       style={[
         styles.card,
-        { backgroundColor: theme.backgroundDefault },
+        Shadows.sm,
+        { 
+          backgroundColor: theme.backgroundDefault,
+          borderColor: isDark ? "#1F2329" : theme.border,
+        },
         animatedStyle,
       ]}
     >
@@ -86,7 +97,7 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
             contentFit="cover"
           />
         ) : (
-          <Feather name="package" size={32} color={theme.textSecondary} />
+          <Feather name="package" size={28} color={theme.textSecondary} />
         )}
       </View>
 
@@ -109,9 +120,11 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
               ]}
             />
           </View>
-          <ThemedText type="caption" style={{ color: stockColor }}>
-            {getStockLabel(product.currentStock)}
-          </ThemedText>
+          <View style={[styles.statusBadge, { backgroundColor: stockBgColor }]}>
+            <ThemedText type="caption" style={{ color: stockColor, fontWeight: "600" }}>
+              {getStockLabel(product.currentStock)}
+            </ThemedText>
+          </View>
         </View>
       </View>
 
@@ -136,14 +149,15 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: "row",
     alignItems: "center",
-    padding: Spacing.md,
-    borderRadius: BorderRadius.sm,
+    padding: Spacing.base,
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
     marginBottom: Spacing.sm,
   },
   imageContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: BorderRadius.xs,
+    width: 52,
+    height: 52,
+    borderRadius: BorderRadius.md,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
@@ -164,14 +178,20 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xs,
   },
   progressBar: {
-    height: 4,
-    borderRadius: 2,
+    height: 6,
+    borderRadius: 3,
     marginBottom: Spacing.xs,
     overflow: "hidden",
   },
   progressFill: {
     height: "100%",
-    borderRadius: 2,
+    borderRadius: 3,
+  },
+  statusBadge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.sm,
   },
   rightContent: {
     alignItems: "flex-end",

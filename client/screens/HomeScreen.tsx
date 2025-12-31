@@ -7,6 +7,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
+import { LinearGradient } from "expo-linear-gradient";
 
 import { ProductCard } from "@/components/ProductCard";
 import { ThemedText } from "@/components/ThemedText";
@@ -39,7 +40,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const { user } = useAuth();
   const navigation = useNavigation<NativeStackNavigationProp<HomeStackParamList>>();
 
@@ -92,8 +93,8 @@ export default function HomeScreen() {
 
   const renderHeader = () => (
     <View style={styles.headerContainer}>
-      <View style={[styles.searchContainer, { backgroundColor: theme.backgroundDefault }]}>
-        <Feather name="search" size={20} color={theme.textSecondary} />
+      <View style={[styles.searchContainer, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
+        <Feather name="search" size={18} color={theme.textSecondary} />
         <TextInput
           value={searchQuery}
           onChangeText={setSearchQuery}
@@ -110,15 +111,16 @@ export default function HomeScreen() {
               styles.filterChip,
               {
                 backgroundColor: activeFilter === filter.key ? theme.accent : theme.backgroundDefault,
+                borderColor: activeFilter === filter.key ? theme.accent : (isDark ? "#1F2329" : theme.border),
               },
             ]}
             onPress={() => setActiveFilter(filter.key)}
           >
             <ThemedText
-              type="small"
+              type="caption"
               style={{
                 color: activeFilter === filter.key ? "#fff" : theme.text,
-                fontWeight: "500",
+                fontWeight: "600",
               }}
             >
               {filter.label}
@@ -131,13 +133,27 @@ export default function HomeScreen() {
 
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
-      <Feather name="package" size={64} color={theme.textSecondary} />
-      <ThemedText type="h4" style={[styles.emptyTitle, { color: theme.textSecondary }]}>
+      <LinearGradient
+        colors={isDark ? ["#7C2D12", "#C2410C"] : ["#C2410C", "#EA580C"]}
+        style={styles.emptyIconContainer}
+      >
+        <Feather name="package" size={48} color="#FFFFFF" />
+      </LinearGradient>
+      <ThemedText type="h4" style={styles.emptyTitle}>
         No products yet
       </ThemedText>
       <ThemedText type="body" style={[styles.emptySubtitle, { color: theme.textSecondary }]}>
         Scan your first product to start tracking
       </ThemedText>
+      <Pressable 
+        onPress={handleAddProduct}
+        style={[styles.emptyButton, { backgroundColor: theme.accent }]}
+      >
+        <Feather name="plus" size={18} color="#FFFFFF" />
+        <ThemedText type="button" style={{ color: "#FFFFFF", marginLeft: Spacing.sm }}>
+          Add Product
+        </ThemedText>
+      </Pressable>
     </View>
   );
 
@@ -148,7 +164,7 @@ export default function HomeScreen() {
         contentContainerStyle={{
           paddingTop: headerHeight + Spacing.xl,
           paddingBottom: tabBarHeight + Spacing.xl + 80,
-          paddingHorizontal: Spacing.lg,
+          paddingHorizontal: Spacing.base,
           flexGrow: 1,
         }}
         scrollIndicatorInsets={{ bottom: insets.bottom }}
@@ -188,9 +204,10 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.base,
     height: 44,
-    borderRadius: BorderRadius.sm,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
     marginBottom: Spacing.md,
   },
   searchInput: {
@@ -206,26 +223,42 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   filterChip: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.base,
     paddingVertical: Spacing.sm,
-    borderRadius: BorderRadius.full,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
   },
   emptyContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: Spacing["5xl"],
+    paddingVertical: Spacing["3xl"],
+  },
+  emptyIconContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Spacing.xl,
   },
   emptyTitle: {
-    marginTop: Spacing.lg,
     marginBottom: Spacing.sm,
   },
   emptySubtitle: {
     textAlign: "center",
+    marginBottom: Spacing.xl,
+  },
+  emptyButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.md,
   },
   fab: {
     position: "absolute",
-    right: Spacing.lg,
+    right: Spacing.base,
     width: Spacing.fabSize,
     height: Spacing.fabSize,
     borderRadius: Spacing.fabSize / 2,

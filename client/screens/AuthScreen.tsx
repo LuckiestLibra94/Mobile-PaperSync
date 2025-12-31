@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { View, StyleSheet, Image, Pressable, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 
 import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
 import { Button } from "@/components/Button";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { TextInput } from "@/components/TextInput";
@@ -16,7 +16,7 @@ type AuthMode = "login" | "signup";
 
 export default function AuthScreen() {
   const insets = useSafeAreaInsets();
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const { login, signup } = useAuth();
   
   const [mode, setMode] = useState<AuthMode>("login");
@@ -66,7 +66,7 @@ export default function AuthScreen() {
       style={{ flex: 1, backgroundColor: theme.backgroundRoot }}
       contentContainerStyle={[
         styles.container,
-        { paddingTop: insets.top + Spacing["4xl"], paddingBottom: insets.bottom + Spacing.xl },
+        { paddingTop: insets.top + Spacing["2xl"], paddingBottom: insets.bottom + Spacing.xl },
       ]}
     >
       <View style={styles.header}>
@@ -75,13 +75,16 @@ export default function AuthScreen() {
           style={styles.logo}
           resizeMode="contain"
         />
+        <ThemedText type="h4" style={{ color: theme.accent, marginBottom: Spacing.sm }}>
+          consume-mate
+        </ThemedText>
         <ThemedText type="h2" style={styles.title}>
           {mode === "login" ? "Welcome Back" : "Create Account"}
         </ThemedText>
         <ThemedText type="body" style={[styles.subtitle, { color: theme.textSecondary }]}>
           {mode === "login"
-            ? "Sign in to continue tracking your products"
-            : "Start tracking and earning rewards today"}
+            ? "Sign in to continue tracking"
+            : "Track. Reorder. Get Rewarded."}
         </ThemedText>
       </View>
 
@@ -136,7 +139,7 @@ export default function AuthScreen() {
           </Pressable>
         ) : null}
 
-        <Button onPress={handleSubmit} disabled={isLoading} style={styles.submitButton}>
+        <Button onPress={handleSubmit} disabled={isLoading} style={styles.submitButton} size="lg">
           {isLoading ? (
             <ActivityIndicator color="#fff" size="small" />
           ) : (
@@ -155,16 +158,18 @@ export default function AuthScreen() {
 
       <View style={styles.socialButtons}>
         <Pressable
-          style={[styles.socialButton, { borderColor: theme.border }]}
+          style={[styles.socialButton, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}
           onPress={() => Alert.alert("Coming Soon", "Apple Sign-In will be available soon")}
         >
-          <Feather name="smartphone" size={24} color={theme.text} />
+          <Feather name="smartphone" size={22} color={theme.text} />
+          <ThemedText type="small" style={{ marginLeft: Spacing.sm, fontWeight: "500" }}>Apple</ThemedText>
         </Pressable>
         <Pressable
-          style={[styles.socialButton, { borderColor: theme.border }]}
+          style={[styles.socialButton, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}
           onPress={() => Alert.alert("Coming Soon", "Google Sign-In will be available soon")}
         >
-          <Feather name="mail" size={24} color={theme.text} />
+          <Feather name="mail" size={22} color={theme.text} />
+          <ThemedText type="small" style={{ marginLeft: Spacing.sm, fontWeight: "500" }}>Google</ThemedText>
         </Pressable>
       </View>
 
@@ -189,36 +194,36 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: "center",
-    marginBottom: Spacing["3xl"],
+    marginBottom: Spacing["2xl"],
   },
   logo: {
-    width: 80,
-    height: 80,
-    marginBottom: Spacing.lg,
+    width: 72,
+    height: 72,
+    marginBottom: Spacing.md,
   },
   title: {
     textAlign: "center",
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   subtitle: {
     textAlign: "center",
   },
   form: {
-    gap: Spacing.lg,
-    marginBottom: Spacing["2xl"],
+    gap: Spacing.base,
+    marginBottom: Spacing.xl,
   },
   passwordContainer: {
     position: "relative",
   },
   eyeButton: {
     position: "absolute",
-    right: Spacing.lg,
+    right: Spacing.base,
     top: 38,
     padding: Spacing.sm,
   },
   forgotPassword: {
     alignSelf: "flex-end",
-    marginTop: -Spacing.sm,
+    marginTop: -Spacing.xs,
   },
   submitButton: {
     marginTop: Spacing.sm,
@@ -226,24 +231,25 @@ const styles = StyleSheet.create({
   divider: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: Spacing["2xl"],
+    marginBottom: Spacing.xl,
   },
   dividerLine: {
     flex: 1,
     height: 1,
   },
   dividerText: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.base,
   },
   socialButtons: {
     flexDirection: "row",
     justifyContent: "center",
-    gap: Spacing.lg,
-    marginBottom: Spacing["3xl"],
+    gap: Spacing.md,
+    marginBottom: Spacing["2xl"],
   },
   socialButton: {
-    width: 60,
-    height: 60,
+    flex: 1,
+    flexDirection: "row",
+    height: 48,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
     alignItems: "center",

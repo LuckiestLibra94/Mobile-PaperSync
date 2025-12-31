@@ -2,11 +2,7 @@ import React, { useState, useRef } from "react";
 import { View, StyleSheet, Dimensions, FlatList, Pressable, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
-import Animated, { 
-  useAnimatedStyle, 
-  withSpring,
-  useSharedValue,
-} from "react-native-reanimated";
+import { LinearGradient } from "expo-linear-gradient";
 
 import { ThemedText } from "@/components/ThemedText";
 import { Button } from "@/components/Button";
@@ -28,7 +24,7 @@ const slides: OnboardingSlide[] = [
     id: "1",
     icon: "camera",
     title: "AI Smart Scan",
-    description: "Point your camera at any household product. Our AI instantly identifies it and adds it to your inventory.",
+    description: "Point your camera at any household product. Gemini AI instantly identifies it and adds it to your inventory.",
   },
   {
     id: "2",
@@ -39,14 +35,14 @@ const slides: OnboardingSlide[] = [
   {
     id: "3",
     icon: "gift",
-    title: "Earn Rewards",
-    description: "Shop smarter, earn points on purchases you're already making, and redeem for gift cards.",
+    title: "Rack Up Points",
+    description: "Shop smarter. Earn points on purchases you're already making. Redeem for gift cards and rewards.",
   },
 ];
 
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const { completeOnboarding } = useAuth();
   const [currentIndex, setCurrentIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
@@ -66,9 +62,12 @@ export default function OnboardingScreen() {
 
   const renderSlide = ({ item }: { item: OnboardingSlide }) => (
     <View style={[styles.slide, { width }]}>
-      <View style={[styles.iconContainer, { backgroundColor: theme.accentLight }]}>
-        <Feather name={item.icon} size={80} color={theme.accent} />
-      </View>
+      <LinearGradient
+        colors={isDark ? ["#7C2D12", "#C2410C"] : ["#C2410C", "#EA580C"]}
+        style={styles.iconContainer}
+      >
+        <Feather name={item.icon} size={64} color="#FFFFFF" />
+      </LinearGradient>
       <ThemedText type="h2" style={styles.title}>
         {item.title}
       </ThemedText>
@@ -104,10 +103,10 @@ export default function OnboardingScreen() {
             style={styles.logo}
             resizeMode="contain"
           />
-          <ThemedText type="h4">Consume-Mate</ThemedText>
+          <ThemedText type="h4" style={{ color: theme.accent }}>consume-mate</ThemedText>
         </View>
         <Pressable onPress={handleSkip} style={styles.skipButton}>
-          <ThemedText type="body" style={{ color: theme.accent }}>
+          <ThemedText type="small" style={{ color: theme.textSecondary }}>
             Skip
           </ThemedText>
         </Pressable>
@@ -130,7 +129,7 @@ export default function OnboardingScreen() {
       {renderDots()}
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.xl }]}>
-        <Button onPress={handleNext} style={styles.button}>
+        <Button onPress={handleNext} style={styles.button} size="lg">
           {currentIndex === slides.length - 1 ? "Get Started" : "Next"}
         </Button>
       </View>
@@ -164,15 +163,15 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: Spacing["3xl"],
+    paddingHorizontal: Spacing["2xl"],
   },
   iconContainer: {
-    width: 160,
-    height: 160,
-    borderRadius: BorderRadius["3xl"],
+    width: 140,
+    height: 140,
+    borderRadius: 70,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: Spacing["3xl"],
+    marginBottom: Spacing["2xl"],
   },
   title: {
     textAlign: "center",
@@ -180,6 +179,7 @@ const styles = StyleSheet.create({
   },
   description: {
     textAlign: "center",
+    lineHeight: 24,
   },
   dotsContainer: {
     flexDirection: "row",

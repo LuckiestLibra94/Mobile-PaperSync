@@ -12,7 +12,7 @@ import { Card } from "@/components/Card";
 import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
-import { Spacing, BorderRadius } from "@/constants/theme";
+import { Spacing, BorderRadius, Shadows } from "@/constants/theme";
 
 interface Reward {
   id: string;
@@ -47,7 +47,7 @@ export default function RewardsScreen() {
   const renderHeader = () => (
     <View style={styles.headerContainer}>
       <LinearGradient
-        colors={isDark ? ["#134E4A", "#0D9488"] : ["#0D9488", "#14B8A6"]}
+        colors={isDark ? ["#7C2D12", "#C2410C"] : ["#C2410C", "#EA580C"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.pointsCard}
@@ -95,28 +95,29 @@ export default function RewardsScreen() {
   );
 
   const renderRewardItem = ({ item }: { item: Reward }) => (
-    <Card elevation={1} style={styles.rewardCard}>
+    <View style={[styles.rewardCard, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
       <View style={[styles.rewardImage, { backgroundColor: theme.backgroundSecondary }]}>
         {item.imageUrl ? (
           <Image source={{ uri: item.imageUrl }} style={styles.rewardImageInner} contentFit="cover" />
         ) : (
-          <Feather name="gift" size={32} color={theme.textSecondary} />
+          <Feather name="gift" size={32} color={theme.accent} />
         )}
       </View>
       <ThemedText type="body" style={styles.rewardName} numberOfLines={2}>
         {item.name}
       </ThemedText>
-      <ThemedText type="small" style={{ color: theme.accent, marginBottom: Spacing.sm }}>
+      <ThemedText type="small" style={{ color: theme.accent, marginBottom: Spacing.sm, fontWeight: "600" }}>
         {item.pointsCost} points
       </ThemedText>
       <Button
         onPress={() => {}}
         disabled={userPoints < item.pointsCost}
+        size="sm"
         style={styles.redeemButton}
       >
         Redeem
       </Button>
-    </Card>
+    </View>
   );
 
   const renderFooter = () => (
@@ -128,7 +129,7 @@ export default function RewardsScreen() {
       {EARN_OPTIONS.map((option) => (
         <Pressable
           key={option.id}
-          style={[styles.earnCard, { backgroundColor: theme.backgroundDefault }]}
+          style={[styles.earnCard, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}
         >
           <View style={[styles.earnIcon, { backgroundColor: theme.accentLight }]}>
             <Feather name={option.icon} size={24} color={theme.accent} />
@@ -153,7 +154,7 @@ export default function RewardsScreen() {
       contentContainerStyle={{
         paddingTop: headerHeight + Spacing.xl,
         paddingBottom: tabBarHeight + Spacing.xl,
-        paddingHorizontal: Spacing.lg,
+        paddingHorizontal: Spacing.base,
       }}
       scrollIndicatorInsets={{ bottom: insets.bottom }}
       data={DEMO_REWARDS}
@@ -172,12 +173,12 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   pointsCard: {
-    borderRadius: BorderRadius.md,
+    borderRadius: BorderRadius.lg,
     padding: Spacing.xl,
     marginBottom: Spacing.xl,
   },
   pointsLabel: {
-    color: "rgba(255,255,255,0.8)",
+    color: "rgba(255,255,255,0.9)",
     marginBottom: Spacing.xs,
   },
   pointsValue: {
@@ -194,10 +195,10 @@ const styles = StyleSheet.create({
   },
   pointsDetailLabel: {
     color: "#fff",
-    fontWeight: "600",
+    fontWeight: "700",
   },
   pointsDetailText: {
-    color: "rgba(255,255,255,0.7)",
+    color: "rgba(255,255,255,0.8)",
   },
   pointsDivider: {
     width: 1,
@@ -213,28 +214,31 @@ const styles = StyleSheet.create({
   rewardCard: {
     width: "48%",
     alignItems: "center",
+    borderRadius: BorderRadius.lg,
+    borderWidth: 1,
+    padding: Spacing.base,
+    ...Shadows.sm,
   },
   rewardImage: {
-    width: 80,
-    height: 80,
-    borderRadius: BorderRadius.sm,
+    width: 64,
+    height: 64,
+    borderRadius: BorderRadius.md,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.md,
   },
   rewardImageInner: {
     width: "100%",
     height: "100%",
-    borderRadius: BorderRadius.sm,
+    borderRadius: BorderRadius.md,
   },
   rewardName: {
     textAlign: "center",
     marginBottom: Spacing.xs,
-    fontWeight: "500",
+    fontWeight: "600",
   },
   redeemButton: {
     width: "100%",
-    height: 40,
   },
   earnSection: {
     marginTop: Spacing.xl,
@@ -242,9 +246,10 @@ const styles = StyleSheet.create({
   earnCard: {
     flexDirection: "row",
     alignItems: "center",
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
+    padding: Spacing.base,
+    borderRadius: BorderRadius.lg,
     marginBottom: Spacing.sm,
+    borderWidth: 1,
   },
   earnIcon: {
     width: 48,

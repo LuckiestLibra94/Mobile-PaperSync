@@ -8,6 +8,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
 import { Feather } from "@expo/vector-icons";
 import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 
 import { ThemedText } from "@/components/ThemedText";
 import { Button } from "@/components/Button";
@@ -109,14 +110,19 @@ export default function ScanScreen() {
   if (!permission.granted) {
     return (
       <View style={[styles.container, styles.centered, { backgroundColor: theme.backgroundRoot }]}>
-        <Feather name="camera-off" size={64} color={theme.textSecondary} />
+        <LinearGradient
+          colors={isDark ? ["#7C2D12", "#C2410C"] : ["#C2410C", "#EA580C"]}
+          style={styles.permissionIcon}
+        >
+          <Feather name="camera" size={48} color="#FFFFFF" />
+        </LinearGradient>
         <ThemedText type="h4" style={styles.permissionTitle}>
           Camera Access Required
         </ThemedText>
         <ThemedText type="body" style={[styles.permissionText, { color: theme.textSecondary }]}>
-          We need camera access to scan your products and identify them with AI.
+          We need camera access to scan your products and identify them with Gemini AI.
         </ThemedText>
-        <Button onPress={requestPermission} style={styles.permissionButton}>
+        <Button onPress={requestPermission} style={styles.permissionButton} size="lg">
           Enable Camera
         </Button>
         {Platform.OS !== "web" && !permission.canAskAgain ? (
@@ -143,7 +149,7 @@ export default function ScanScreen() {
           onPress={() => navigation.goBack()}
         >
           <BlurView intensity={80} tint={isDark ? "dark" : "light"} style={styles.blurButton}>
-            <Feather name="x" size={24} color={theme.text} />
+            <Feather name="x" size={24} color="#FFFFFF" />
           </BlurView>
         </Pressable>
 
@@ -152,7 +158,7 @@ export default function ScanScreen() {
           onPress={() => setFlashEnabled(!flashEnabled)}
         >
           <BlurView intensity={80} tint={isDark ? "dark" : "light"} style={styles.blurButton}>
-            <Feather name={flashEnabled ? "zap" : "zap-off"} size={24} color={theme.text} />
+            <Feather name={flashEnabled ? "zap" : "zap-off"} size={24} color="#FFFFFF" />
           </BlurView>
         </Pressable>
       </View>
@@ -165,14 +171,14 @@ export default function ScanScreen() {
       </View>
 
       <View style={[styles.bottomSheet, { paddingBottom: insets.bottom + Spacing.xl }]}>
-        <BlurView intensity={90} tint={isDark ? "dark" : "light"} style={styles.bottomSheetContent}>
-          <ThemedText type="small" style={[styles.hint, { color: theme.textSecondary }]}>
+        <BlurView intensity={90} tint="dark" style={styles.bottomSheetContent}>
+          <ThemedText type="small" style={styles.hint}>
             Center the product label in frame
           </ThemedText>
 
           <View style={styles.actions}>
             <Pressable style={styles.galleryButton} onPress={handlePickImage}>
-              <Feather name="image" size={24} color={theme.text} />
+              <Feather name="image" size={24} color="#FFFFFF" />
             </Pressable>
 
             <Pressable
@@ -204,14 +210,22 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: Spacing["2xl"],
   },
+  permissionIcon: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Spacing.xl,
+  },
   permissionTitle: {
-    marginTop: Spacing.xl,
+    marginBottom: Spacing.sm,
     textAlign: "center",
   },
   permissionText: {
     textAlign: "center",
-    marginTop: Spacing.sm,
     marginBottom: Spacing.xl,
+    lineHeight: 24,
   },
   permissionButton: {
     width: "100%",
@@ -227,7 +241,7 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.base,
     zIndex: 10,
   },
   headerButton: {
@@ -241,6 +255,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
+    backgroundColor: "rgba(0,0,0,0.3)",
   },
   reticle: {
     position: "absolute",
@@ -251,37 +266,37 @@ const styles = StyleSheet.create({
   },
   corner: {
     position: "absolute",
-    width: 30,
-    height: 30,
-    borderWidth: 3,
+    width: 32,
+    height: 32,
+    borderWidth: 4,
   },
   topLeft: {
     top: 0,
     left: 0,
     borderRightWidth: 0,
     borderBottomWidth: 0,
-    borderTopLeftRadius: BorderRadius.xs,
+    borderTopLeftRadius: BorderRadius.sm,
   },
   topRight: {
     top: 0,
     right: 0,
     borderLeftWidth: 0,
     borderBottomWidth: 0,
-    borderTopRightRadius: BorderRadius.xs,
+    borderTopRightRadius: BorderRadius.sm,
   },
   bottomLeft: {
     bottom: 0,
     left: 0,
     borderRightWidth: 0,
     borderTopWidth: 0,
-    borderBottomLeftRadius: BorderRadius.xs,
+    borderBottomLeftRadius: BorderRadius.sm,
   },
   bottomRight: {
     bottom: 0,
     right: 0,
     borderLeftWidth: 0,
     borderTopWidth: 0,
-    borderBottomRightRadius: BorderRadius.xs,
+    borderBottomRightRadius: BorderRadius.sm,
   },
   bottomSheet: {
     position: "absolute",
@@ -290,15 +305,16 @@ const styles = StyleSheet.create({
     right: 0,
   },
   bottomSheetContent: {
-    borderTopLeftRadius: BorderRadius.lg,
-    borderTopRightRadius: BorderRadius.lg,
+    borderTopLeftRadius: BorderRadius.xl,
+    borderTopRightRadius: BorderRadius.xl,
     paddingTop: Spacing.xl,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.base,
     overflow: "hidden",
   },
   hint: {
     textAlign: "center",
     marginBottom: Spacing.lg,
+    color: "rgba(255,255,255,0.8)",
   },
   actions: {
     flexDirection: "row",
@@ -314,16 +330,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   captureButton: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
     borderWidth: 4,
     alignItems: "center",
     justifyContent: "center",
   },
   captureInner: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
   },
 });
