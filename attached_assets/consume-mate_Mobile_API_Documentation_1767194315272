@@ -1,0 +1,87 @@
+// api.ts
+const API_BASE_URL = 'https://your-app.replit.app';
+
+interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}
+
+let tokens: AuthTokens | null = null;
+
+export async function login(email: string, password: string) {
+  const response = await fetch(`${API_BASE_URL}/api/mobile/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error);
+  }
+  
+  const data = await response.json();
+  tokens = {
+    accessToken: data.accessToken,
+    refreshToken: data.refreshToken,
+    expiresIn: data.expiresIn,
+  };
+  
+  // Store tokens securely (use react-native-keychain or expo-secure-store)
+  await SecureStore.setItemAsync('tokens', JSON.stringify(tokens));
+  
+  return data.user;
+}
+
+export async function apiRequest(endpoint: string, options: RequestInit = {}) {
+  if (!tokens) {
+    throw new Error('Not authenticated');
+  }
+  
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${tokens.accessToken}`,
+      ...options.headers,
+    },
+  });
+  
+  // If unauthorized, try to refresh token
+  if (response.status === 401) {
+    const refreshed = await refreshTokens();
+    if (refreshed) {
+      // Retry request with new token
+      return apiRequest(endpoint, options);
+    }
+    throw new Error('Session expired');
+  }
+  
+  return response.json();
+}
+
+async function refreshTokens() {
+  if (!tokens?.refreshToken) return false;
+  
+  const response = await fetch(`${API_BASE_URL}/api/mobile/auth/refresh`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refreshToken: tokens.refreshToken }),
+  });
+  
+  if (!response.ok) return false;
+  
+  const data = await response.json();
+  tokens = {
+    accessToken: data.accessToken,
+    refreshToken: data.refreshToken,
+    expiresIn: data.expiresIn,
+  };
+  
+  await SecureStore.setItemAsync('tokens', JSON.stringify(tokens));
+  return true;
+}
+
+// Usage
+const products = await apiRequest('/api/user-products');
