@@ -5,6 +5,7 @@ import { BlurView } from "expo-blur";
 import { Platform, StyleSheet, View } from "react-native";
 import HomeStackNavigator from "@/navigation/HomeStackNavigator";
 import ScanStackNavigator from "@/navigation/ScanStackNavigator";
+import ShopStackNavigator from "@/navigation/ShopStackNavigator";
 import RewardsStackNavigator from "@/navigation/RewardsStackNavigator";
 import ProfileStackNavigator from "@/navigation/ProfileStackNavigator";
 import { useTheme } from "@/hooks/useTheme";
@@ -13,7 +14,8 @@ import { Spacing, Colors } from "@/constants/theme";
 export type MainTabParamList = {
   HomeTab: undefined;
   ScanTab: undefined;
-  RewardsTab: undefined;
+  ShopTab: undefined;
+  EarnTab: undefined;
   ProfileTab: undefined;
 };
 
@@ -33,14 +35,21 @@ export default function MainTabNavigator() {
           backgroundColor: Platform.select({
             ios: "transparent",
             android: theme.backgroundRoot,
+            web: theme.card,
           }),
-          borderTopWidth: 0,
+          borderTopWidth: 1,
+          borderTopColor: theme.borderCard,
           elevation: 0,
-          height: 50 + (Platform.OS === "ios" ? 34 : 0),
+          height: 64 + (Platform.OS === "ios" ? 34 : 0),
+          paddingTop: Spacing.sm,
         },
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: "500",
+          marginTop: 2,
+        },
+        tabBarIconStyle: {
+          marginTop: 4,
         },
         tabBarBackground: () =>
           Platform.OS === "ios" ? (
@@ -74,10 +83,20 @@ export default function MainTabNavigator() {
         }}
       />
       <Tab.Screen
-        name="RewardsTab"
+        name="ShopTab"
+        component={ShopStackNavigator}
+        options={{
+          title: "Shop",
+          tabBarIcon: ({ color, size }) => (
+            <Feather name="shopping-cart" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="EarnTab"
         component={RewardsStackNavigator}
         options={{
-          title: "Rewards",
+          title: "Earn",
           tabBarIcon: ({ color, size }) => (
             <Feather name="gift" size={size} color={color} />
           ),
