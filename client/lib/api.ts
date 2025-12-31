@@ -102,8 +102,8 @@ export const API = {
     login: (email: string, password: string) =>
       apiRequest("POST", "/api/mobile/auth/login", { email, password }, false),
     
-    signup: (username: string, email: string, password: string) =>
-      apiRequest("POST", "/api/mobile/auth/signup", { username, email, password }, false),
+    signup: (email: string, password: string, firstName?: string, lastName?: string) =>
+      apiRequest("POST", "/api/mobile/auth/signup", { email, password, firstName, lastName }, false),
     
     googleAuth: (googleToken: string) =>
       apiRequest("POST", "/api/mobile/auth/google", { token: googleToken }, false),
@@ -116,44 +116,86 @@ export const API = {
   },
   
   products: {
-    getAll: () =>
-      apiRequest("GET", "/api/user-products"),
+    getCatalog: () =>
+      apiRequest("GET", "/api/products"),
     
-    create: (productData: any) =>
-      apiRequest("POST", "/api/products", productData),
+    search: (query: string) =>
+      apiRequest("GET", `/api/products/search?q=${encodeURIComponent(query)}`),
     
     findOrCreate: (productData: any) =>
       apiRequest("POST", "/api/products/find-or-create", productData),
     
+    identify: (base64Image: string) =>
+      apiRequest("POST", "/api/products/identify", { image: base64Image }),
+  },
+  
+  userProducts: {
+    getAll: () =>
+      apiRequest("GET", "/api/user-products"),
+    
+    get: (id: string) =>
+      apiRequest("GET", `/api/user-products/${id}`),
+    
+    create: (productData: any) =>
+      apiRequest("POST", "/api/user-products", productData),
+    
     update: (id: string, productData: any) =>
-      apiRequest("PATCH", `/api/products/${id}`, productData),
+      apiRequest("PATCH", `/api/user-products/${id}`, productData),
     
     delete: (id: string) =>
-      apiRequest("DELETE", `/api/products/${id}`),
+      apiRequest("DELETE", `/api/user-products/${id}`),
     
-    search: (query: string) =>
-      apiRequest("GET", `/api/products/search?q=${encodeURIComponent(query)}`),
+    logConsumption: (id: string, consumptionData: any) =>
+      apiRequest("POST", `/api/user-products/${id}/consumptions`, consumptionData),
+    
+    getConsumptions: (id: string) =>
+      apiRequest("GET", `/api/user-products/${id}/consumptions`),
+    
+    logUsage: (id: string, usageData: any) =>
+      apiRequest("POST", `/api/user-products/${id}/usage`, usageData),
   },
   
   scanning: {
     barcodeLookup: (barcode: string) =>
       apiRequest("POST", "/api/barcode/lookup", { barcode }),
     
-    estimateFromImage: (base64Image: string) =>
-      apiRequest("POST", "/api/estimate", { image: base64Image }),
-    
     extractFromUrl: (url: string) =>
       apiRequest("POST", "/api/extract-product", { url }),
-    
-    getScanHistory: () =>
-      apiRequest("GET", "/api/scan-results"),
   },
   
-  consumption: {
-    log: (consumptionData: any) =>
-      apiRequest("POST", "/api/consumption", consumptionData),
-    
-    startCalibration: (sessionData: any) =>
+  calibration: {
+    startSession: (sessionData: any) =>
       apiRequest("POST", "/api/calibration/session", sessionData),
+    
+    calculate: (data: any) =>
+      apiRequest("POST", "/api/calibration/calculate", data),
+    
+    categorize: (data: any) =>
+      apiRequest("POST", "/api/calibration/categorize", data),
+    
+    store: (data: any) =>
+      apiRequest("POST", "/api/calibration/store", data),
+  },
+  
+  points: {
+    getSummary: () =>
+      apiRequest("GET", "/api/points/summary"),
+    
+    getTransactions: () =>
+      apiRequest("GET", "/api/points/transactions"),
+    
+    redeem: (amount: number) =>
+      apiRequest("POST", "/api/points/redeem", { amount }),
+    
+    getPendingBreakdown: () =>
+      apiRequest("GET", "/api/points/pending-breakdown"),
+  },
+  
+  user: {
+    updateTimezone: (timezone: string) =>
+      apiRequest("PATCH", "/api/user/timezone", { timezone }),
+    
+    updateProfile: (profileData: any) =>
+      apiRequest("PATCH", "/api/user/profile", profileData),
   },
 };

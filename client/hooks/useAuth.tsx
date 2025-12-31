@@ -2,25 +2,33 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API, saveTokens, clearTokens } from "@/lib/api";
 
-interface User {
+export interface User {
   id: string;
-  username: string;
   email: string;
-  displayName?: string;
-  avatarUrl?: string;
-  points: number;
+  name: string | null;
+  profileImageUrl: string | null;
+  isAdmin?: boolean;
+}
+
+interface PointsSummary {
+  currentBalance: number;
+  lifetimeEarned: number;
+  pendingPoints: number;
+  cashValue: number;
 }
 
 interface AuthContextType {
   user: User | null;
+  points: PointsSummary | null;
   isLoading: boolean;
   hasSeenOnboarding: boolean;
   login: (email: string, password: string) => Promise<void>;
-  signup: (username: string, email: string, password: string) => Promise<void>;
+  signup: (email: string, password: string, firstName?: string, lastName?: string) => Promise<void>;
   logout: () => Promise<void>;
   completeOnboarding: () => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
   refreshUser: () => Promise<void>;
+  refreshPoints: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -28,10 +36,12 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const STORAGE_KEYS = {
   USER: "@consumemate_user",
   ONBOARDING: "@consumemate_onboarding",
+  POINTS: "@consumemate_points",
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [points, setPoints] = useState<PointsSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState(true);
 
@@ -41,14 +51,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadStoredAuth = async () => {
     try {
-      const [storedUser, onboardingComplete] = await Promise.all([
+      const [storedUser, onboardingComplete, storedPoints] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.USER),
         AsyncStorage.getItem(STORAGE_KEYS.ONBOARDING),
+        AsyncStorage.getItem(STORAGE_KEYS.POINTS),
       ]);
 
       if (storedUser) {
         setUser(JSON.parse(storedUser));
         refreshUser();
+        refreshPoints();
+      }
+
+      if (storedPoints) {
+        setPoints(JSON.parse(storedPoints));
       }
 
       setHasSeenOnboarding(onboardingComplete === "true");
@@ -63,13 +79,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const response = await API.auth.me();
       if (response.ok) {
-        const data = await response.json();
-        const userData = data.user || data;
+        const userData = await response.json();
         setUser(userData);
         await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
       }
     } catch (error) {
       console.error("Failed to refresh user:", error);
+    }
+  };
+
+  const refreshPoints = async () => {
+    try {
+      const response = await API.points.getSummary();
+      if (response.ok) {
+        const pointsData = await response.json();
+        setPoints(pointsData);
+        await AsyncStorage.setItem(STORAGE_KEYS.POINTS, JSON.stringify(pointsData));
+      }
+    } catch (error) {
+      console.error("Failed to refresh points:", error);
     }
   };
 
@@ -86,10 +114,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(data.accessToken, data.refreshToken);
     await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.user));
     setUser(data.user);
+    
+    refreshPoints();
   };
 
-  const signup = async (username: string, email: string, password: string) => {
-    const response = await API.auth.signup(username, email, password);
+  const signup = async (email: string, password: string, firstName?: string, lastName?: string) => {
+    const response = await API.auth.signup(email, password, firstName, lastName);
     
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -101,13 +131,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await saveTokens(data.accessToken, data.refreshToken);
     await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.user));
     setUser(data.user);
+    
+    refreshPoints();
   };
 
   const logout = async () => {
     try {
       await clearTokens();
-      await AsyncStorage.removeItem(STORAGE_KEYS.USER);
+      await AsyncStorage.multiRemove([STORAGE_KEYS.USER, STORAGE_KEYS.POINTS]);
       setUser(null);
+      setPoints(null);
     } catch (error) {
       console.error("Failed to logout:", error);
     }
@@ -134,6 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         user,
+        points,
         isLoading,
         hasSeenOnboarding,
         login,
@@ -142,6 +176,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         completeOnboarding,
         updateUser,
         refreshUser,
+        refreshPoints,
       }}
     >
       {children}

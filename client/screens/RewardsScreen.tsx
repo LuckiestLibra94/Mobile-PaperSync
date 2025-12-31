@@ -1,51 +1,40 @@
-import React, { useState } from "react";
-import { View, StyleSheet, ScrollView, Pressable } from "react-native";
+import React, { useEffect } from "react";
+import { View, StyleSheet, ScrollView, Pressable, Alert, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { useQuery } from "@tanstack/react-query";
+import * as WebBrowser from "expo-web-browser";
 
 import { ThemedText } from "@/components/ThemedText";
 import { Card } from "@/components/Card";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
 import { Spacing, BorderRadius, Typography } from "@/constants/theme";
+import { API } from "@/lib/api";
 
-interface RecentActivity {
+interface PointsTransaction {
   id: string;
-  type: "survey" | "purchase" | "referral" | "bonus";
-  title: string;
-  description: string;
-  points: number;
-  date: string;
+  type: string;
+  amount: number;
+  description: string | null;
+  createdAt: string;
 }
 
-interface RecentPurchase {
-  id: string;
-  productName: string;
-  brand: string;
-  pointsEarned: number;
-  date: string;
+interface PointsSummary {
+  currentBalance: number;
+  lifetimeEarned: number;
+  pendingPoints: number;
+  cashValue: number;
 }
-
-const RECENT_ACTIVITIES: RecentActivity[] = [
-  { id: "1", type: "survey", title: "Completed Survey", description: "BitLabs Survey #1284", points: 45, date: "Today" },
-  { id: "2", type: "purchase", title: "Product Purchase", description: "Tracked via email receipt", points: 12, date: "Yesterday" },
-  { id: "3", type: "bonus", title: "Welcome Bonus", description: "Account created", points: 100, date: "Dec 28" },
-];
-
-const RECENT_PURCHASES: RecentPurchase[] = [
-  { id: "1", productName: "No Flush Niacin", brand: "Life Extension", pointsEarned: 8, date: "Dec 30" },
-  { id: "2", productName: "Vitamin D3", brand: "Nature Made", pointsEarned: 5, date: "Dec 28" },
-  { id: "3", productName: "Omega-3 Fish Oil", brand: "Nordic Naturals", pointsEarned: 12, date: "Dec 25" },
-];
 
 const EARN_OPTIONS = [
-  { id: "1", icon: "check-circle" as const, title: "Paid Surveys", description: "Earn points by completing surveys", highlight: true },
-  { id: "2", icon: "mail" as const, title: "Connect Email", description: "Auto-track purchases from receipts" },
-  { id: "3", icon: "share-2" as const, title: "Refer Friends", description: "Earn 100 points per referral" },
-  { id: "4", icon: "shopping-cart" as const, title: "Shop Partners", description: "Earn up to 2% back in points" },
+  { id: "1", icon: "check-circle" as const, title: "Paid Surveys", description: "Earn points by completing surveys", highlight: true, action: "surveys" },
+  { id: "2", icon: "mail" as const, title: "Connect Email", description: "Auto-track purchases from receipts", action: "email" },
+  { id: "3", icon: "share-2" as const, title: "Refer Friends", description: "Earn 100 points per referral", action: "referral" },
+  { id: "4", icon: "shopping-cart" as const, title: "Shop Partners", description: "Earn up to 2% back in points", action: "shop" },
 ];
 
 export default function RewardsScreen() {
@@ -53,29 +42,145 @@ export default function RewardsScreen() {
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
   const { theme, isDark } = useTheme();
-  const { user } = useAuth();
+  const { points, refreshPoints } = useAuth();
 
-  const userPoints = user?.points || 0;
+  const { data: transactions, isLoading: transactionsLoading } = useQuery<PointsTransaction[]>({
+    queryKey: ["/api/points/transactions"],
+  });
 
-  const getActivityIcon = (type: RecentActivity["type"]): keyof typeof Feather.glyphMap => {
+  useEffect(() => {
+    refreshPoints();
+  }, []);
+
+  const userPoints = points?.currentBalance || 0;
+  const cashValue = points?.cashValue || 0;
+  const pendingPoints = points?.pendingPoints || 0;
+
+  const getActivityIcon = (type: string): keyof typeof Feather.glyphMap => {
     switch (type) {
-      case "survey": return "clipboard";
-      case "purchase": return "shopping-bag";
-      case "referral": return "users";
-      case "bonus": return "gift";
+      case "purchase_earn": return "shopping-bag";
+      case "signup_bonus": return "gift";
+      case "referral_earn":
+      case "referral_bonus": return "users";
+      case "redemption": return "credit-card";
+      case "admin_credit":
+      case "admin_adjustment": return "settings";
       default: return "star";
     }
   };
 
-  const getActivityColor = (type: RecentActivity["type"]) => {
+  const getActivityColor = (type: string) => {
     switch (type) {
-      case "survey": return theme.featureBlue;
-      case "purchase": return theme.featureGreen;
-      case "referral": return theme.featureOrange;
-      case "bonus": return theme.featureYellow;
+      case "purchase_earn": return theme.featureGreen;
+      case "signup_bonus": return theme.featureYellow;
+      case "referral_earn":
+      case "referral_bonus": return theme.featureOrange;
+      case "redemption": return theme.featureBlue;
       default: return theme.accent;
     }
   };
+
+  const getActivityTitle = (type: string) => {
+    switch (type) {
+      case "purchase_earn": return "Product Purchase";
+      case "signup_bonus": return "Welcome Bonus";
+      case "referral_earn": return "Referral Reward";
+      case "referral_bonus": return "Referral Bonus";
+      case "redemption": return "Points Redeemed";
+      case "admin_credit": return "Credit Adjustment";
+      case "admin_adjustment": return "Admin Adjustment";
+      default: return "Points Activity";
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    if (date.toDateString() === today.toDateString()) return "Today";
+    if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  };
+
+  const handleEarnOption = async (action: string) => {
+    switch (action) {
+      case "surveys":
+        try {
+          await WebBrowser.openBrowserAsync("https://consume-mate.com/surveys");
+        } catch {
+          Alert.alert("Surveys", "Complete surveys to earn points. Opening survey platform...");
+        }
+        break;
+      case "email":
+        Alert.alert(
+          "Connect Email",
+          "Link your email to automatically track purchases from digital receipts and earn points.",
+          [
+            { text: "Cancel", style: "cancel" },
+            { text: "Connect", onPress: () => {} },
+          ]
+        );
+        break;
+      case "referral":
+        Alert.alert(
+          "Refer Friends",
+          "Share your referral link and earn 100 points for each friend who signs up!",
+          [
+            { text: "Cancel", style: "cancel" },
+            { text: "Share Link", onPress: () => {} },
+          ]
+        );
+        break;
+      case "shop":
+        try {
+          await WebBrowser.openBrowserAsync("https://consume-mate.com/partners");
+        } catch {
+          Alert.alert("Shop Partners", "Browse our partner retailers to earn points on purchases.");
+        }
+        break;
+    }
+  };
+
+  const handleRedeem = () => {
+    const minRedemption = 10000;
+    if (userPoints < minRedemption) {
+      Alert.alert(
+        "Not Enough Points",
+        `You need at least ${minRedemption.toLocaleString()} points ($10) to redeem. You currently have ${userPoints.toLocaleString()} points.`,
+        [{ text: "OK" }]
+      );
+      return;
+    }
+
+    Alert.alert(
+      "Redeem Points",
+      `You have ${userPoints.toLocaleString()} points worth $${cashValue.toFixed(2)}. Choose your redemption method:`,
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "PayPal", onPress: () => handleRedeemMethod("paypal") },
+        { text: "Gift Card", onPress: () => handleRedeemMethod("giftcard") },
+      ]
+    );
+  };
+
+  const handleRedeemMethod = async (method: string) => {
+    try {
+      const response = await API.points.redeem(userPoints);
+      if (response.ok) {
+        Alert.alert("Success", "Your redemption request has been submitted. You'll receive your reward within 24-48 hours.");
+        refreshPoints();
+      } else {
+        const error = await response.json().catch(() => ({}));
+        Alert.alert("Error", error.message || "Failed to process redemption");
+      }
+    } catch {
+      Alert.alert("Error", "Something went wrong. Please try again.");
+    }
+  };
+
+  const recentTransactions = (transactions || []).slice(0, 5);
 
   return (
     <ScrollView
@@ -103,10 +208,19 @@ export default function RewardsScreen() {
         <View style={styles.pointsDetails}>
           <View style={styles.pointsDetail}>
             <ThemedText style={[Typography.secondaryValue, styles.pointsDetailLabel]}>
-              Up to 2%
+              ${cashValue.toFixed(2)}
             </ThemedText>
             <ThemedText style={[Typography.helper, styles.pointsDetailText]}>
-              Points back
+              Cash value
+            </ThemedText>
+          </View>
+          <View style={styles.pointsDivider} />
+          <View style={styles.pointsDetail}>
+            <ThemedText style={[Typography.secondaryValue, styles.pointsDetailLabel]}>
+              {pendingPoints.toLocaleString()}
+            </ThemedText>
+            <ThemedText style={[Typography.helper, styles.pointsDetailText]}>
+              Pending
             </ThemedText>
           </View>
           <View style={styles.pointsDivider} />
@@ -116,15 +230,6 @@ export default function RewardsScreen() {
             </ThemedText>
             <ThemedText style={[Typography.helper, styles.pointsDetailText]}>
               Min redemption
-            </ThemedText>
-          </View>
-          <View style={styles.pointsDivider} />
-          <View style={styles.pointsDetail}>
-            <ThemedText style={[Typography.secondaryValue, styles.pointsDetailLabel]}>
-              100+
-            </ThemedText>
-            <ThemedText style={[Typography.helper, styles.pointsDetailText]}>
-              Partner retailers
             </ThemedText>
           </View>
         </View>
@@ -140,8 +245,9 @@ export default function RewardsScreen() {
             style={({ pressed }) => [
               pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] },
             ]}
+            onPress={() => handleEarnOption(option.action)}
           >
-            <Card style={[styles.earnCard, option.highlight && { borderColor: theme.accent, borderWidth: 2 }]}>
+            <Card style={option.highlight ? [styles.earnCard, styles.earnCardHighlight, { borderColor: theme.accent }] : styles.earnCard}>
               <View style={[styles.earnIcon, { backgroundColor: option.highlight ? theme.accent + "20" : theme.backgroundMuted }]}>
                 <Feather name={option.icon} size={22} color={option.highlight ? theme.accent : theme.textSecondary} />
               </View>
@@ -164,72 +270,51 @@ export default function RewardsScreen() {
           Recent Activity
         </ThemedText>
         <Card style={styles.activityCard}>
-          {RECENT_ACTIVITIES.map((activity, index) => (
-            <View
-              key={activity.id}
-              style={[
-                styles.activityItem,
-                index < RECENT_ACTIVITIES.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.borderCard },
-              ]}
-            >
-              <View style={[styles.activityIcon, { backgroundColor: getActivityColor(activity.type) + "20" }]}>
-                <Feather name={getActivityIcon(activity.type)} size={18} color={getActivityColor(activity.type)} />
-              </View>
-              <View style={styles.activityContent}>
-                <ThemedText style={[Typography.dataLabel, { color: theme.text }]}>
-                  {activity.title}
-                </ThemedText>
-                <ThemedText style={[Typography.helper, { color: theme.textSecondary }]}>
-                  {activity.description}
-                </ThemedText>
-              </View>
-              <View style={styles.activityPoints}>
-                <ThemedText style={[Typography.dataLabel, { color: theme.success }]}>
-                  +{activity.points}
-                </ThemedText>
-                <ThemedText style={[Typography.helper, { color: theme.textSecondary }]}>
-                  {activity.date}
-                </ThemedText>
-              </View>
+          {transactionsLoading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="small" color={theme.accent} />
+              <ThemedText style={[Typography.small, { color: theme.textSecondary, marginTop: Spacing.sm }]}>
+                Loading activity...
+              </ThemedText>
             </View>
-          ))}
-        </Card>
-      </View>
-
-      <View style={styles.section}>
-        <ThemedText style={[Typography.sectionHeader, { color: theme.text, marginBottom: Spacing.base }]}>
-          Recent Purchases
-        </ThemedText>
-        <Card style={styles.purchasesCard}>
-          {RECENT_PURCHASES.map((purchase, index) => (
-            <View
-              key={purchase.id}
-              style={[
-                styles.purchaseItem,
-                index < RECENT_PURCHASES.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.borderCard },
-              ]}
-            >
-              <View style={[styles.purchaseIcon, { backgroundColor: theme.backgroundMuted }]}>
-                <Feather name="package" size={18} color={theme.textSecondary} />
-              </View>
-              <View style={styles.purchaseContent}>
-                <ThemedText style={[Typography.dataLabel, { color: theme.text }]}>
-                  {purchase.productName}
-                </ThemedText>
-                <ThemedText style={[Typography.helper, { color: theme.textSecondary }]}>
-                  {purchase.brand}
-                </ThemedText>
-              </View>
-              <View style={styles.purchasePoints}>
-                <ThemedText style={[Typography.dataLabel, { color: theme.success }]}>
-                  +{purchase.pointsEarned} pts
-                </ThemedText>
-                <ThemedText style={[Typography.helper, { color: theme.textSecondary }]}>
-                  {purchase.date}
-                </ThemedText>
-              </View>
+          ) : recentTransactions.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              <Feather name="inbox" size={32} color={theme.textSecondary} />
+              <ThemedText style={[Typography.small, { color: theme.textSecondary, marginTop: Spacing.sm, textAlign: "center" }]}>
+                No activity yet. Start earning points by completing surveys or tracking purchases!
+              </ThemedText>
             </View>
-          ))}
+          ) : (
+            recentTransactions.map((transaction, index) => (
+              <View
+                key={transaction.id}
+                style={[
+                  styles.activityItem,
+                  index < recentTransactions.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.borderCard },
+                ]}
+              >
+                <View style={[styles.activityIcon, { backgroundColor: getActivityColor(transaction.type) + "20" }]}>
+                  <Feather name={getActivityIcon(transaction.type)} size={18} color={getActivityColor(transaction.type)} />
+                </View>
+                <View style={styles.activityContent}>
+                  <ThemedText style={[Typography.dataLabel, { color: theme.text }]}>
+                    {getActivityTitle(transaction.type)}
+                  </ThemedText>
+                  <ThemedText style={[Typography.helper, { color: theme.textSecondary }]}>
+                    {transaction.description || "Points activity"}
+                  </ThemedText>
+                </View>
+                <View style={styles.activityPoints}>
+                  <ThemedText style={[Typography.dataLabel, { color: transaction.amount >= 0 ? theme.success : theme.error }]}>
+                    {transaction.amount >= 0 ? "+" : ""}{transaction.amount}
+                  </ThemedText>
+                  <ThemedText style={[Typography.helper, { color: theme.textSecondary }]}>
+                    {formatDate(transaction.createdAt)}
+                  </ThemedText>
+                </View>
+              </View>
+            ))
+          )}
         </Card>
       </View>
 
@@ -239,6 +324,7 @@ export default function RewardsScreen() {
           { backgroundColor: theme.accent },
           pressed && { opacity: 0.9 },
         ]}
+        onPress={handleRedeem}
       >
         <Feather name="gift" size={20} color="#FFFFFF" />
         <ThemedText style={[Typography.buttonText, { color: "#FFFFFF", marginLeft: Spacing.sm }]}>
@@ -291,6 +377,9 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
     gap: Spacing.md,
   },
+  earnCardHighlight: {
+    borderWidth: 2,
+  },
   earnIcon: {
     width: 44,
     height: 44,
@@ -325,29 +414,15 @@ const styles = StyleSheet.create({
   activityPoints: {
     alignItems: "flex-end",
   },
-  purchasesCard: {
-    padding: 0,
-    overflow: "hidden",
-  },
-  purchaseItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.base,
-    gap: Spacing.md,
-  },
-  purchaseIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: BorderRadius.md,
+  loadingContainer: {
+    padding: Spacing.xl,
     alignItems: "center",
     justifyContent: "center",
   },
-  purchaseContent: {
-    flex: 1,
-  },
-  purchasePoints: {
-    alignItems: "flex-end",
+  emptyContainer: {
+    padding: Spacing.xl,
+    alignItems: "center",
+    justifyContent: "center",
   },
   redeemButton: {
     flexDirection: "row",

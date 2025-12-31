@@ -1,13 +1,14 @@
 import React, { useState, useCallback } from "react";
-import { FlatList, View, StyleSheet, Pressable, RefreshControl } from "react-native";
+import { FlatList, View, StyleSheet, Pressable, RefreshControl, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useNavigationState, CommonActions } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
+import * as WebBrowser from "expo-web-browser";
 
 import { ProductCard } from "@/components/ProductCard";
 import { ThemedText } from "@/components/ThemedText";
@@ -69,14 +70,14 @@ export default function HomeScreen() {
   const progressPercent = (completedSteps / gettingStartedSteps.length) * 100;
 
   const { data: products = [], refetch } = useQuery<Product[]>({
-    queryKey: ["user-products"],
+    queryKey: ["/api/user-products"],
     queryFn: async () => {
-      const response = await API.products.getAll();
+      const response = await API.userProducts.getAll();
       if (!response.ok) {
         throw new Error("Failed to fetch products");
       }
       const data = await response.json();
-      return data.products || data || [];
+      return data || [];
     },
     enabled: !!user,
   });
@@ -109,6 +110,41 @@ export default function HomeScreen() {
 
   const handleAddProduct = () => {
     navigation.navigate("AddProduct", {});
+  };
+
+  const handleStepPress = async (stepId: string) => {
+    switch (stepId) {
+      case "1":
+        break;
+      case "2":
+        navigation.navigate("AddProduct", {});
+        break;
+      case "3":
+        Alert.alert(
+          "Connect Email",
+          "Link your email to automatically track purchases from digital receipts.",
+          [
+            { text: "Cancel", style: "cancel" },
+            { text: "Learn More", onPress: () => WebBrowser.openBrowserAsync("https://consume-mate.com/email-receipts") },
+          ]
+        );
+        break;
+      case "4":
+        Alert.alert(
+          "Join a Group",
+          "Create or join a household group to share product tracking with family members.",
+          [
+            { text: "Cancel", style: "cancel" },
+            { text: "Create Group", onPress: () => {} },
+          ]
+        );
+        break;
+      case "5":
+        navigation.getParent()?.dispatch(
+          CommonActions.navigate({ name: "Earn" })
+        );
+        break;
+    }
   };
 
   const renderGettingStartedCard = () => (
@@ -146,9 +182,11 @@ export default function HomeScreen() {
             key={step.id}
             style={({ pressed }) => [
               styles.stepItem,
-              pressed && { opacity: 0.8 },
+              pressed && !step.completed && { opacity: 0.8 },
               index < gettingStartedSteps.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.borderCard },
             ]}
+            onPress={() => !step.completed && handleStepPress(step.id)}
+            disabled={step.completed}
           >
             <View
               style={[

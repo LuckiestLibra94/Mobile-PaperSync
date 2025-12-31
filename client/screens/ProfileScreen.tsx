@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, StyleSheet, Pressable, Alert, ScrollView, Switch } from "react-native";
+import { View, StyleSheet, Pressable, Alert, ScrollView, Switch, Linking, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -8,12 +8,13 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
+import * as WebBrowser from "expo-web-browser";
 
 import { ThemedText } from "@/components/ThemedText";
 import { Card } from "@/components/Card";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
-import { Spacing, BorderRadius, Shadows, Typography } from "@/constants/theme";
+import { Spacing, BorderRadius, Typography } from "@/constants/theme";
 import { ProfileStackParamList } from "@/navigation/ProfileStackNavigator";
 
 interface MenuItemProps {
@@ -39,7 +40,7 @@ function MenuItem({
   toggleValue = false,
   onToggle,
 }: MenuItemProps) {
-  const { theme, isDark } = useTheme();
+  const { theme } = useTheme();
 
   return (
     <Pressable
@@ -79,13 +80,13 @@ export default function ProfileScreen() {
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
   const { theme, isDark } = useTheme();
-  const { user, logout } = useAuth();
+  const { user, points, logout } = useAuth();
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
 
   const [pushNotifications, setPushNotifications] = useState(true);
   const [dataInsights, setDataInsights] = useState(true);
 
-  const isAdmin = user?.role === "admin" || user?.isAdmin === true;
+  const isAdmin = user?.isAdmin === true;
 
   const handleLogout = () => {
     Alert.alert(
@@ -97,6 +98,131 @@ export default function ProfileScreen() {
       ]
     );
   };
+
+  const openExternalLink = async (url: string) => {
+    try {
+      await WebBrowser.openBrowserAsync(url);
+    } catch (error) {
+      Alert.alert("Error", "Could not open link");
+    }
+  };
+
+  const handleAdminDashboard = () => {
+    Alert.alert("Admin Dashboard", "This feature opens the admin analytics dashboard on the web.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Open", onPress: () => openExternalLink("https://consume-mate.replit.app/admin") },
+    ]);
+  };
+
+  const handleAffiliateLinks = () => {
+    Alert.alert("Affiliate Management", "Manage partner affiliate links on the web dashboard.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Open", onPress: () => openExternalLink("https://consume-mate.replit.app/admin/affiliates") },
+    ]);
+  };
+
+  const handleFinancials = () => {
+    Alert.alert("Financials", "View revenue and expense reports on the web dashboard.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Open", onPress: () => openExternalLink("https://consume-mate.replit.app/admin/financials") },
+    ]);
+  };
+
+  const handleEditProfile = () => {
+    Alert.alert(
+      "Edit Profile",
+      "Update your profile information including name and profile photo.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Open Settings", onPress: () => navigation.navigate("Settings") },
+      ]
+    );
+  };
+
+  const handleHouseholdSettings = () => {
+    Alert.alert(
+      "Household Settings",
+      "Manage your household size and members to get more accurate consumption predictions.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Configure", onPress: () => openExternalLink("https://consume-mate.com/household") },
+      ]
+    );
+  };
+
+  const handlePrivacySecurity = () => {
+    Alert.alert(
+      "Privacy & Security",
+      "Manage your data privacy settings, download your data, or delete your account.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Open Settings", onPress: () => navigation.navigate("Settings") },
+      ]
+    );
+  };
+
+  const handleEmailReceipt = () => {
+    Alert.alert(
+      "Email Receipt Magic",
+      "Connect your email to automatically track purchases from digital receipts. This feature syncs securely with your inbox.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Learn More", onPress: () => openExternalLink("https://consume-mate.com/email-receipts") },
+      ]
+    );
+  };
+
+  const handleLinkedAccounts = () => {
+    Alert.alert(
+      "Linked Accounts",
+      "Connect your retail accounts like Amazon, Target, and Walmart to automatically track purchases.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Connect Account", onPress: () => openExternalLink("https://consume-mate.com/connect") },
+      ]
+    );
+  };
+
+  const handleTerms = () => {
+    openExternalLink("https://consume-mate.com/terms");
+  };
+
+  const handlePrivacyPolicy = () => {
+    openExternalLink("https://consume-mate.com/privacy");
+  };
+
+  const handleHelp = () => {
+    Alert.alert(
+      "Help & Support",
+      "How can we help you?",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "FAQ", onPress: () => openExternalLink("https://consume-mate.com/faq") },
+        { text: "Contact Support", onPress: () => Linking.openURL("mailto:support@consume-mate.com") },
+      ]
+    );
+  };
+
+  const handleNotificationToggle = async (value: boolean) => {
+    setPushNotifications(value);
+    if (value) {
+      Alert.alert("Notifications Enabled", "You will receive product reminders and updates.");
+    }
+  };
+
+  const handleDataInsightsToggle = async (value: boolean) => {
+    setDataInsights(value);
+    if (value) {
+      Alert.alert(
+        "Data Insights Enabled",
+        "Your anonymized usage data helps improve product recommendations for everyone."
+      );
+    }
+  };
+
+  const displayName = user?.name || user?.email?.split("@")[0] || "User";
+  const displayInitial = displayName[0]?.toUpperCase() || "U";
+  const currentPoints = points?.currentBalance || 0;
 
   return (
     <ScrollView
@@ -113,17 +239,17 @@ export default function ProfileScreen() {
           colors={isDark ? ["#7C2D12", "#C2410C"] : ["#C2410C", "#EA580C"]}
           style={styles.avatar}
         >
-          {user?.avatarUrl ? (
-            <Image source={{ uri: user.avatarUrl }} style={styles.avatarImage} contentFit="cover" />
+          {user?.profileImageUrl ? (
+            <Image source={{ uri: user.profileImageUrl }} style={styles.avatarImage} contentFit="cover" />
           ) : (
             <ThemedText style={[Typography.h2, { color: "#FFFFFF" }]}>
-              {user?.displayName?.[0] || user?.username?.[0] || "U"}
+              {displayInitial}
             </ThemedText>
           )}
         </LinearGradient>
 
         <ThemedText style={[Typography.h4, styles.userName, { color: theme.text }]}>
-          {user?.displayName || user?.username || "User"}
+          {displayName}
         </ThemedText>
         <ThemedText style={[Typography.small, { color: theme.textSecondary }]}>
           {user?.email || "user@example.com"}
@@ -132,7 +258,7 @@ export default function ProfileScreen() {
         <View style={[styles.pointsBadge, { backgroundColor: theme.accentLight }]}>
           <Feather name="award" size={16} color={theme.accent} />
           <ThemedText style={[Typography.body, { color: theme.accent, marginLeft: Spacing.xs, fontWeight: "700" }]}>
-            {user?.points?.toLocaleString() || 0} points
+            {currentPoints.toLocaleString()} points
           </ThemedText>
         </View>
       </Card>
@@ -147,19 +273,19 @@ export default function ProfileScreen() {
               icon="grid"
               title="Admin Dashboard"
               subtitle="View platform analytics"
-              onPress={() => {}}
+              onPress={handleAdminDashboard}
             />
             <MenuItem
               icon="link"
               title="Manage Affiliate Links"
               subtitle="Create and edit partner links"
-              onPress={() => {}}
+              onPress={handleAffiliateLinks}
             />
             <MenuItem
               icon="dollar-sign"
               title="Financials P&L"
               subtitle="Revenue and expenses"
-              onPress={() => {}}
+              onPress={handleFinancials}
             />
           </Card>
         </View>
@@ -176,7 +302,7 @@ export default function ProfileScreen() {
             subtitle="Product reminders and updates"
             toggle
             toggleValue={pushNotifications}
-            onToggle={setPushNotifications}
+            onToggle={handleNotificationToggle}
           />
         </Card>
       </View>
@@ -192,13 +318,13 @@ export default function ProfileScreen() {
             subtitle="Help improve product recommendations"
             toggle
             toggleValue={dataInsights}
-            onToggle={setDataInsights}
+            onToggle={handleDataInsightsToggle}
           />
           <MenuItem
             icon="shield"
             title="Privacy & Security"
             subtitle="Manage your data and security settings"
-            onPress={() => {}}
+            onPress={handlePrivacySecurity}
           />
         </Card>
       </View>
@@ -212,13 +338,13 @@ export default function ProfileScreen() {
             icon="user"
             title="Edit Profile"
             subtitle="Update your personal information"
-            onPress={() => {}}
+            onPress={handleEditProfile}
           />
           <MenuItem
             icon="home"
             title="Household Settings"
             subtitle="Manage household members"
-            onPress={() => {}}
+            onPress={handleHouseholdSettings}
           />
         </Card>
       </View>
@@ -232,13 +358,13 @@ export default function ProfileScreen() {
             icon="mail"
             title="Email Receipt Magic"
             subtitle="Auto-track purchases from receipts"
-            onPress={() => {}}
+            onPress={handleEmailReceipt}
           />
           <MenuItem
             icon="link-2"
             title="Linked Accounts"
             subtitle="Connect retail accounts"
-            onPress={() => {}}
+            onPress={handleLinkedAccounts}
           />
         </Card>
       </View>
@@ -251,17 +377,17 @@ export default function ProfileScreen() {
           <MenuItem
             icon="file-text"
             title="Terms of Service"
-            onPress={() => {}}
+            onPress={handleTerms}
           />
           <MenuItem
             icon="lock"
             title="Privacy Policy"
-            onPress={() => {}}
+            onPress={handlePrivacyPolicy}
           />
           <MenuItem
             icon="help-circle"
             title="Help & Support"
-            onPress={() => {}}
+            onPress={handleHelp}
           />
         </Card>
       </View>

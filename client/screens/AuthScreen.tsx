@@ -20,17 +20,14 @@ export default function AuthScreen() {
   const { login, signup } = useAuth();
   
   const [mode, setMode] = useState<AuthMode>("login");
-  const [username, setUsername] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async () => {
-    if (mode === "signup" && !username.trim()) {
-      Alert.alert("Error", "Please enter a username");
-      return;
-    }
     if (!email.trim()) {
       Alert.alert("Error", "Please enter your email");
       return;
@@ -45,7 +42,7 @@ export default function AuthScreen() {
       if (mode === "login") {
         await login(email, password);
       } else {
-        await signup(username, email, password);
+        await signup(email, password, firstName.trim() || undefined, lastName.trim() || undefined);
       }
     } catch (error: any) {
       Alert.alert("Error", error.message || "Authentication failed");
@@ -56,7 +53,8 @@ export default function AuthScreen() {
 
   const toggleMode = () => {
     setMode(mode === "login" ? "signup" : "login");
-    setUsername("");
+    setFirstName("");
+    setLastName("");
     setEmail("");
     setPassword("");
   };
@@ -90,14 +88,28 @@ export default function AuthScreen() {
 
       <View style={styles.form}>
         {mode === "signup" ? (
-          <TextInput
-            label="Username"
-            value={username}
-            onChangeText={setUsername}
-            placeholder="Choose a username"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
+          <View style={styles.nameRow}>
+            <View style={styles.nameField}>
+              <TextInput
+                label="First Name"
+                value={firstName}
+                onChangeText={setFirstName}
+                placeholder="First name"
+                autoCapitalize="words"
+                autoCorrect={false}
+              />
+            </View>
+            <View style={styles.nameField}>
+              <TextInput
+                label="Last Name"
+                value={lastName}
+                onChangeText={setLastName}
+                placeholder="Last name"
+                autoCapitalize="words"
+                autoCorrect={false}
+              />
+            </View>
+          </View>
         ) : null}
 
         <TextInput
@@ -211,6 +223,13 @@ const styles = StyleSheet.create({
   form: {
     gap: Spacing.base,
     marginBottom: Spacing.xl,
+  },
+  nameRow: {
+    flexDirection: "row",
+    gap: Spacing.md,
+  },
+  nameField: {
+    flex: 1,
   },
   passwordContainer: {
     position: "relative",

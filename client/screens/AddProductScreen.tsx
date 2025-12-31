@@ -56,7 +56,7 @@ export default function AddProductScreen() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user-products"] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       navigation.goBack();
     },
@@ -219,13 +219,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     height: Spacing.inputHeight,
-    borderRadius: BorderRadius.xs,
+    borderRadius: BorderRadius.sm,
     borderWidth: 1,
     paddingHorizontal: Spacing.lg,
   },
   categoryList: {
     marginTop: Spacing.xs,
-    borderRadius: BorderRadius.xs,
+    borderRadius: BorderRadius.sm,
     borderWidth: 1,
     overflow: "hidden",
   },

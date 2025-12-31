@@ -1,0 +1,95 @@
+Here's everything your mobile app needs to fix all the issues:
+
+1. AUTHENTICATION - Already Working on Backend
+The mobile auth endpoints already exist at /api/mobile/auth/*. Your mobile app is using the correct paths:
+
+Mobile App Endpoint	Backend Status	Response Format
+POST /api/mobile/auth/login	✅ EXISTS	{ accessToken, refreshToken, expiresIn, user }
+POST /api/mobile/auth/signup	✅ EXISTS	{ accessToken, refreshToken, expiresIn, user }
+POST /api/mobile/auth/refresh	✅ EXISTS	{ accessToken, refreshToken, expiresIn }
+GET /api/mobile/auth/me	✅ EXISTS	{ id, email, name, profileImageUrl }
+POST /api/mobile/auth/google	✅ EXISTS	{ accessToken, refreshToken, expiresIn, user }
+Fix in your mobile app: The token format is { accessToken, refreshToken } - not { token }.
+
+2. API ENDPOINT MAPPING
+Here's the correct endpoint mapping for your mobile app:
+
+Mobile App Uses	Correct Backend Endpoint	Notes
+/api/user-products	/api/user-products	✅ Correct - requires auth
+/api/products/find-or-create	/api/products/find-or-create	✅ Exists
+/api/barcode/lookup	/api/barcode/lookup	✅ Exists
+/api/calibration/session	/api/calibration/session	✅ Exists
+/api/consumption	/api/user-products/:id/consumptions	Fix: Use product-specific endpoint
+/api/estimate	/api/products/identify	✅ Use this for AI product identification
+3. USER TYPE - What Your Mobile App Should Expect
+// Backend returns this user shape
+interface User {
+  id: string;
+  email: string;
+  name: string | null;           // firstName + lastName combined
+  profileImageUrl: string | null;
+  isAdmin?: boolean;             // Only included for admin users
+}
+Note: There is NO user.role field. Use user.isAdmin boolean instead.
+
+4. KEY API ENDPOINTS FOR MOBILE
+Products & User Products
+GET  /api/products                    - Get all products (public catalog)
+GET  /api/products/search?q=          - Search products
+POST /api/products/find-or-create     - Create or find product
+POST /api/barcode/lookup              - { barcode: "123456789" }
+GET  /api/user-products               - Get user's tracked products (requires auth)
+POST /api/user-products               - Add product to user's inventory
+GET  /api/user-products/:id           - Get single user product
+PATCH /api/user-products/:id          - Update user product
+DELETE /api/user-products/:id         - Remove product
+Consumption Tracking
+POST /api/user-products/:id/consumptions  - Log consumption
+GET  /api/user-products/:id/consumptions  - Get consumption history
+POST /api/user-products/:id/usage         - Quick usage log
+Points/Rewards
+GET  /api/points/summary              - { currentBalance, lifetimeEarned, pendingPoints, cashValue }
+GET  /api/points/transactions         - Transaction history
+POST /api/points/redeem               - Redeem points
+GET  /api/points/pending-breakdown    - Detailed pending points
+Calibration
+POST /api/calibration/session         - Start calibration session
+POST /api/calibration/calculate       - Calculate serving info
+POST /api/calibration/categorize      - AI categorize product
+POST /api/calibration/store           - Store calibration data
+5. FILES TO DOWNLOAD FROM WEBAPP
+Copy these files to your mobile app project:
+
+File	Purpose
+shared/contracts.generated.ts	All API types & validation
+shared/sizeParser.ts	Unit conversion (oz→ml, etc.)
+client/src/lib/calculations.ts	Days remaining, reorder date math
+server/mobileAuth.ts	Reference for auth token handling
+6. QUICK FIXES FOR YOUR MOBILE APP
+Fix Auth Token Handling:
+// Your response shape from /api/mobile/auth/login:
+interface LoginResponse {
+  accessToken: string;   // NOT "token"
+  refreshToken: string;
+  expiresIn: number;     // 3600 (seconds)
+  user: {
+    id: string;
+    email: string;
+    name: string | null;
+    profileImageUrl: string | null;
+  };
+}
+Fix User Type (ProfileScreen):
+// Remove user.role references, use this:
+interface User {
+  id: string;
+  email: string;
+  name: string | null;
+  profileImageUrl: string | null;
+  isAdmin?: boolean;  // Use this instead of role
+}
+// Check admin: if (user.isAdmin) { ... }
+Fix Rewards/Points:
+// Call this endpoint for real points data:
+// GET /api/points/summary
+// Returns: { currentBalance, lifetimeEarned, pendingPoints, cashValue }

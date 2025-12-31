@@ -46,13 +46,11 @@ export default function ProductDetailScreen() {
   const productId = route.params.productId;
 
   const { data: product, isLoading } = useQuery<Product>({
-    queryKey: ["product", productId],
+    queryKey: ["/api/user-products", productId],
     queryFn: async () => {
-      const response = await API.products.getAll();
+      const response = await API.userProducts.get(productId);
       if (!response.ok) throw new Error("Failed to fetch product");
-      const data = await response.json();
-      const products = data.products || data || [];
-      return products.find((p: Product) => p.id === productId) || null;
+      return response.json();
     },
   });
 
@@ -60,8 +58,7 @@ export default function ProductDetailScreen() {
 
   const logUsageMutation = useMutation({
     mutationFn: async () => {
-      const response = await API.consumption.log({
-        productId,
+      const response = await API.userProducts.logUsage(productId, {
         amountUsed: usageAmount,
       });
       if (!response.ok) {
@@ -71,8 +68,8 @@ export default function ProductDetailScreen() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-products"] });
-      queryClient.invalidateQueries({ queryKey: ["product", productId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user-products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user-products", productId] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       Alert.alert("Success", "Usage logged successfully");
     },
@@ -83,14 +80,14 @@ export default function ProductDetailScreen() {
 
   const deleteProductMutation = useMutation({
     mutationFn: async () => {
-      const response = await API.products.delete(productId);
+      const response = await API.userProducts.delete(productId);
       if (!response.ok) {
         const error = await response.json().catch(() => ({}));
         throw new Error(error.message || "Failed to delete product");
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["user-products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user-products"] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       navigation.goBack();
     },
