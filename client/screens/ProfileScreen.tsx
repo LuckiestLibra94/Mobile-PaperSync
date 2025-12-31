@@ -1,5 +1,5 @@
-import React from "react";
-import { View, StyleSheet, Pressable, Alert, ScrollView } from "react-native";
+import React, { useState } from "react";
+import { View, StyleSheet, Pressable, Alert, ScrollView, Switch } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -10,42 +10,64 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 
 import { ThemedText } from "@/components/ThemedText";
+import { Card } from "@/components/Card";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
-import { Spacing, BorderRadius, Shadows } from "@/constants/theme";
+import { Spacing, BorderRadius, Shadows, Typography } from "@/constants/theme";
 import { ProfileStackParamList } from "@/navigation/ProfileStackNavigator";
 
 interface MenuItemProps {
   icon: keyof typeof Feather.glyphMap;
   title: string;
   subtitle?: string;
-  onPress: () => void;
+  onPress?: () => void;
   showArrow?: boolean;
   destructive?: boolean;
+  toggle?: boolean;
+  toggleValue?: boolean;
+  onToggle?: (value: boolean) => void;
 }
 
-function MenuItem({ icon, title, subtitle, onPress, showArrow = true, destructive = false }: MenuItemProps) {
+function MenuItem({ 
+  icon, 
+  title, 
+  subtitle, 
+  onPress, 
+  showArrow = true, 
+  destructive = false,
+  toggle = false,
+  toggleValue = false,
+  onToggle,
+}: MenuItemProps) {
   const { theme, isDark } = useTheme();
 
   return (
     <Pressable
-      style={[styles.menuItem, { borderBottomColor: isDark ? "#1F2329" : theme.border }]}
-      onPress={onPress}
+      style={[styles.menuItem, { borderBottomColor: theme.borderCard }]}
+      onPress={toggle ? undefined : onPress}
+      disabled={toggle}
     >
       <View style={[styles.menuIcon, { backgroundColor: destructive ? `${theme.error}15` : theme.accentLight }]}>
         <Feather name={icon} size={18} color={destructive ? theme.error : theme.accent} />
       </View>
       <View style={styles.menuContent}>
-        <ThemedText type="body" style={[{ fontWeight: "500" }, destructive && { color: theme.error }]}>
+        <ThemedText style={[Typography.body, { fontWeight: "500" }, destructive && { color: theme.error }]}>
           {title}
         </ThemedText>
         {subtitle ? (
-          <ThemedText type="small" style={{ color: theme.textSecondary }}>
+          <ThemedText style={[Typography.small, { color: theme.textSecondary }]}>
             {subtitle}
           </ThemedText>
         ) : null}
       </View>
-      {showArrow ? (
+      {toggle ? (
+        <Switch
+          value={toggleValue}
+          onValueChange={onToggle}
+          trackColor={{ false: theme.backgroundMuted, true: theme.accent }}
+          thumbColor="#FFFFFF"
+        />
+      ) : showArrow ? (
         <Feather name="chevron-right" size={18} color={theme.textSecondary} />
       ) : null}
     </Pressable>
@@ -59,6 +81,11 @@ export default function ProfileScreen() {
   const { theme, isDark } = useTheme();
   const { user, logout } = useAuth();
   const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
+
+  const [pushNotifications, setPushNotifications] = useState(true);
+  const [dataInsights, setDataInsights] = useState(true);
+
+  const isAdmin = user?.role === "admin" || user?.isAdmin === true;
 
   const handleLogout = () => {
     Alert.alert(
@@ -81,7 +108,7 @@ export default function ProfileScreen() {
       }}
       scrollIndicatorInsets={{ bottom: insets.bottom }}
     >
-      <View style={[styles.profileCard, Shadows.sm, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
+      <Card style={styles.profileCard}>
         <LinearGradient
           colors={isDark ? ["#7C2D12", "#C2410C"] : ["#C2410C", "#EA580C"]}
           style={styles.avatar}
@@ -89,95 +116,158 @@ export default function ProfileScreen() {
           {user?.avatarUrl ? (
             <Image source={{ uri: user.avatarUrl }} style={styles.avatarImage} contentFit="cover" />
           ) : (
-            <ThemedText type="h2" style={{ color: "#FFFFFF" }}>
+            <ThemedText style={[Typography.h2, { color: "#FFFFFF" }]}>
               {user?.displayName?.[0] || user?.username?.[0] || "U"}
             </ThemedText>
           )}
         </LinearGradient>
 
-        <ThemedText type="h4" style={styles.userName}>
+        <ThemedText style={[Typography.h4, styles.userName, { color: theme.text }]}>
           {user?.displayName || user?.username || "User"}
         </ThemedText>
-        <ThemedText type="small" style={{ color: theme.textSecondary }}>
+        <ThemedText style={[Typography.small, { color: theme.textSecondary }]}>
           {user?.email || "user@example.com"}
         </ThemedText>
 
         <View style={[styles.pointsBadge, { backgroundColor: theme.accentLight }]}>
           <Feather name="award" size={16} color={theme.accent} />
-          <ThemedText type="body" style={{ color: theme.accent, marginLeft: Spacing.xs, fontWeight: "700" }}>
+          <ThemedText style={[Typography.body, { color: theme.accent, marginLeft: Spacing.xs, fontWeight: "700" }]}>
             {user?.points?.toLocaleString() || 0} points
           </ThemedText>
         </View>
+      </Card>
+
+      {isAdmin ? (
+        <View style={styles.section}>
+          <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            ADMIN
+          </ThemedText>
+          <Card style={styles.menuCard}>
+            <MenuItem
+              icon="grid"
+              title="Admin Dashboard"
+              subtitle="View platform analytics"
+              onPress={() => {}}
+            />
+            <MenuItem
+              icon="link"
+              title="Manage Affiliate Links"
+              subtitle="Create and edit partner links"
+              onPress={() => {}}
+            />
+            <MenuItem
+              icon="dollar-sign"
+              title="Financials P&L"
+              subtitle="Revenue and expenses"
+              onPress={() => {}}
+            />
+          </Card>
+        </View>
+      ) : null}
+
+      <View style={styles.section}>
+        <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          PUSH NOTIFICATIONS
+        </ThemedText>
+        <Card style={styles.menuCard}>
+          <MenuItem
+            icon="bell"
+            title="Enable Notifications"
+            subtitle="Product reminders and updates"
+            toggle
+            toggleValue={pushNotifications}
+            onToggle={setPushNotifications}
+          />
+        </Card>
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="caption" style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-          ACCOUNT
+        <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          PRIVACY SETTINGS
         </ThemedText>
-        <View style={[styles.menuCard, Shadows.sm, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
+        <Card style={styles.menuCard}>
+          <MenuItem
+            icon="bar-chart-2"
+            title="Data Insights Participation"
+            subtitle="Help improve product recommendations"
+            toggle
+            toggleValue={dataInsights}
+            onToggle={setDataInsights}
+          />
+          <MenuItem
+            icon="shield"
+            title="Privacy & Security"
+            subtitle="Manage your data and security settings"
+            onPress={() => {}}
+          />
+        </Card>
+      </View>
+
+      <View style={styles.section}>
+        <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          DEMOGRAPHIC INFORMATION
+        </ThemedText>
+        <Card style={styles.menuCard}>
           <MenuItem
             icon="user"
             title="Edit Profile"
+            subtitle="Update your personal information"
             onPress={() => {}}
           />
           <MenuItem
-            icon="bell"
-            title="Notifications"
-            subtitle="Manage alerts and reminders"
+            icon="home"
+            title="Household Settings"
+            subtitle="Manage household members"
+            onPress={() => {}}
+          />
+        </Card>
+      </View>
+
+      <View style={styles.section}>
+        <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          CONNECTED ACCOUNTS
+        </ThemedText>
+        <Card style={styles.menuCard}>
+          <MenuItem
+            icon="mail"
+            title="Email Receipt Magic"
+            subtitle="Auto-track purchases from receipts"
+            onPress={() => {}}
+          />
+          <MenuItem
+            icon="link-2"
+            title="Linked Accounts"
+            subtitle="Connect retail accounts"
+            onPress={() => {}}
+          />
+        </Card>
+      </View>
+
+      <View style={styles.section}>
+        <ThemedText style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+          LEGAL & PRIVACY
+        </ThemedText>
+        <Card style={styles.menuCard}>
+          <MenuItem
+            icon="file-text"
+            title="Terms of Service"
             onPress={() => {}}
           />
           <MenuItem
             icon="lock"
-            title="Privacy & Security"
+            title="Privacy Policy"
             onPress={() => {}}
-          />
-        </View>
-      </View>
-
-      <View style={styles.section}>
-        <ThemedText type="caption" style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-          HOUSEHOLD
-        </ThemedText>
-        <View style={[styles.menuCard, Shadows.sm, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
-          <MenuItem
-            icon="users"
-            title="Family Members"
-            subtitle="Manage household access"
-            onPress={() => {}}
-          />
-          <MenuItem
-            icon="user-plus"
-            title="Invite Members"
-            onPress={() => {}}
-          />
-        </View>
-      </View>
-
-      <View style={styles.section}>
-        <ThemedText type="caption" style={[styles.sectionTitle, { color: theme.textSecondary }]}>
-          PREFERENCES
-        </ThemedText>
-        <View style={[styles.menuCard, Shadows.sm, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
-          <MenuItem
-            icon="settings"
-            title="Settings"
-            onPress={() => navigation.navigate("Settings")}
           />
           <MenuItem
             icon="help-circle"
             title="Help & Support"
             onPress={() => {}}
           />
-          <MenuItem
-            icon="file-text"
-            title="Terms & Privacy"
-            onPress={() => {}}
-          />
-        </View>
+        </Card>
       </View>
 
       <View style={styles.section}>
-        <View style={[styles.menuCard, Shadows.sm, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
+        <Card style={styles.menuCard}>
           <MenuItem
             icon="log-out"
             title="Log Out"
@@ -185,10 +275,10 @@ export default function ProfileScreen() {
             showArrow={false}
             destructive
           />
-        </View>
+        </Card>
       </View>
 
-      <ThemedText type="caption" style={[styles.version, { color: theme.textSecondary }]}>
+      <ThemedText style={[Typography.helper, styles.version, { color: theme.textSecondary }]}>
         consume-mate v1.0.0
       </ThemedText>
     </ScrollView>
@@ -201,8 +291,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xl,
     paddingHorizontal: Spacing.xl,
     marginBottom: Spacing.xl,
-    borderRadius: BorderRadius.lg,
-    borderWidth: 1,
   },
   avatar: {
     width: 80,
@@ -235,12 +323,13 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
     marginLeft: Spacing.sm,
     fontWeight: "600",
+    fontSize: 12,
     letterSpacing: 0.5,
   },
   menuCard: {
     borderRadius: BorderRadius.lg,
-    borderWidth: 1,
     overflow: "hidden",
+    padding: 0,
   },
   menuItem: {
     flexDirection: "row",
@@ -263,5 +352,6 @@ const styles = StyleSheet.create({
   version: {
     textAlign: "center",
     marginTop: Spacing.lg,
+    marginBottom: Spacing["2xl"],
   },
 });

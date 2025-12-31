@@ -11,10 +11,11 @@ import { LinearGradient } from "expo-linear-gradient";
 
 import { ProductCard } from "@/components/ProductCard";
 import { ThemedText } from "@/components/ThemedText";
+import { Card } from "@/components/Card";
 import { TextInput } from "@/components/TextInput";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
-import { Spacing, BorderRadius, Shadows } from "@/constants/theme";
+import { Spacing, BorderRadius, Shadows, Typography } from "@/constants/theme";
 import { HomeStackParamList } from "@/navigation/HomeStackNavigator";
 import { API } from "@/lib/api";
 
@@ -36,6 +37,14 @@ interface Product {
   estimatedDaysRemaining?: number;
 }
 
+interface GettingStartedStep {
+  id: string;
+  title: string;
+  description: string;
+  icon: keyof typeof Feather.glyphMap;
+  completed: boolean;
+}
+
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
@@ -47,6 +56,17 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<FilterType>("all");
   const [refreshing, setRefreshing] = useState(false);
+
+  const gettingStartedSteps: GettingStartedStep[] = [
+    { id: "1", title: "Create Account", description: "Sign up for Consume-Mate", icon: "user", completed: true },
+    { id: "2", title: "Add First Product", description: "Scan or add a product", icon: "package", completed: true },
+    { id: "3", title: "Connect Email", description: "Link your receipt emails", icon: "mail", completed: false },
+    { id: "4", title: "Join a Group", description: "Create or join a product group", icon: "users", completed: false },
+    { id: "5", title: "Earn Rewards", description: "Complete surveys or shop", icon: "gift", completed: false },
+  ];
+
+  const completedSteps = gettingStartedSteps.filter((s) => s.completed).length;
+  const progressPercent = (completedSteps / gettingStartedSteps.length) * 100;
 
   const { data: products = [], refetch } = useQuery<Product[]>({
     queryKey: ["user-products"],
@@ -91,42 +111,126 @@ export default function HomeScreen() {
     navigation.navigate("AddProduct", {});
   };
 
-  const renderHeader = () => (
-    <View style={styles.headerContainer}>
-      <View style={[styles.searchContainer, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}>
-        <Feather name="search" size={18} color={theme.textSecondary} />
-        <TextInput
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          placeholder="Search products..."
-          style={styles.searchInput}
-        />
+  const renderGettingStartedCard = () => (
+    <Card style={styles.gettingStartedCard}>
+      <View style={styles.gettingStartedHeader}>
+        <View style={styles.gettingStartedTitleRow}>
+          <ThemedText style={[Typography.sectionHeader, { color: theme.text }]}>
+            Getting Started
+          </ThemedText>
+          <View style={[styles.progressBadge, { backgroundColor: theme.accent + "20" }]}>
+            <ThemedText style={[Typography.badge, { color: theme.accent }]}>
+              {completedSteps}/{gettingStartedSteps.length}
+            </ThemedText>
+          </View>
+        </View>
+        <ThemedText style={[Typography.small, { color: theme.textSecondary, marginTop: Spacing.xs }]}>
+          Complete these steps to get the most out of Consume-Mate
+        </ThemedText>
       </View>
 
-      <View style={styles.filtersContainer}>
-        {filters.map((filter) => (
-          <Pressable
-            key={filter.key}
+      <View style={styles.progressBarContainer}>
+        <View style={[styles.progressBarTrack, { backgroundColor: theme.backgroundMuted }]}>
+          <View
             style={[
-              styles.filterChip,
-              {
-                backgroundColor: activeFilter === filter.key ? theme.accent : theme.backgroundDefault,
-                borderColor: activeFilter === filter.key ? theme.accent : (isDark ? "#1F2329" : theme.border),
-              },
+              styles.progressBarFill,
+              { backgroundColor: theme.accent, width: `${progressPercent}%` },
             ]}
-            onPress={() => setActiveFilter(filter.key)}
+          />
+        </View>
+      </View>
+
+      <View style={styles.stepsList}>
+        {gettingStartedSteps.map((step, index) => (
+          <Pressable
+            key={step.id}
+            style={({ pressed }) => [
+              styles.stepItem,
+              pressed && { opacity: 0.8 },
+              index < gettingStartedSteps.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.borderCard },
+            ]}
           >
-            <ThemedText
-              type="caption"
-              style={{
-                color: activeFilter === filter.key ? "#fff" : theme.text,
-                fontWeight: "600",
-              }}
+            <View
+              style={[
+                styles.stepIcon,
+                {
+                  backgroundColor: step.completed ? theme.success + "20" : theme.backgroundMuted,
+                },
+              ]}
             >
-              {filter.label}
-            </ThemedText>
+              {step.completed ? (
+                <Feather name="check" size={16} color={theme.success} />
+              ) : (
+                <Feather name={step.icon} size={16} color={theme.textSecondary} />
+              )}
+            </View>
+            <View style={styles.stepContent}>
+              <ThemedText
+                style={[
+                  Typography.dataLabel,
+                  { color: step.completed ? theme.textSecondary : theme.text },
+                  step.completed && { textDecorationLine: "line-through" },
+                ]}
+              >
+                {step.title}
+              </ThemedText>
+              <ThemedText style={[Typography.helper, { color: theme.textSecondary }]}>
+                {step.description}
+              </ThemedText>
+            </View>
+            {!step.completed && (
+              <Feather name="chevron-right" size={18} color={theme.textSecondary} />
+            )}
           </Pressable>
         ))}
+      </View>
+    </Card>
+  );
+
+  const renderHeader = () => (
+    <View style={styles.headerContainer}>
+      {completedSteps < gettingStartedSteps.length && renderGettingStartedCard()}
+
+      <View style={styles.productsSection}>
+        <ThemedText style={[Typography.sectionHeader, { color: theme.text, marginBottom: Spacing.base }]}>
+          My Products
+        </ThemedText>
+
+        <View style={[styles.searchContainer, { backgroundColor: theme.card, borderColor: theme.borderCard }]}>
+          <Feather name="search" size={18} color={theme.textSecondary} />
+          <TextInput
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Search products..."
+            style={styles.searchInput}
+          />
+        </View>
+
+        <View style={styles.filtersContainer}>
+          {filters.map((filter) => (
+            <Pressable
+              key={filter.key}
+              style={[
+                styles.filterChip,
+                {
+                  backgroundColor: activeFilter === filter.key ? theme.accent : theme.card,
+                  borderColor: activeFilter === filter.key ? theme.accent : theme.borderCard,
+                },
+              ]}
+              onPress={() => setActiveFilter(filter.key)}
+            >
+              <ThemedText
+                type="caption"
+                style={{
+                  color: activeFilter === filter.key ? "#fff" : theme.text,
+                  fontWeight: "600",
+                }}
+              >
+                {filter.label}
+              </ThemedText>
+            </Pressable>
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -200,6 +304,57 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   headerContainer: {
     marginBottom: Spacing.lg,
+  },
+  gettingStartedCard: {
+    marginBottom: Spacing["2xl"],
+    padding: Spacing.xl,
+  },
+  gettingStartedHeader: {
+    marginBottom: Spacing.base,
+  },
+  gettingStartedTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  progressBadge: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.md,
+  },
+  progressBarContainer: {
+    marginBottom: Spacing.lg,
+  },
+  progressBarTrack: {
+    height: 8,
+    borderRadius: 4,
+    overflow: "hidden",
+  },
+  progressBarFill: {
+    height: 8,
+    borderRadius: 4,
+  },
+  stepsList: {
+    gap: 0,
+  },
+  stepItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: Spacing.md,
+    gap: Spacing.md,
+  },
+  stepIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: BorderRadius.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stepContent: {
+    flex: 1,
+  },
+  productsSection: {
+    marginTop: Spacing.md,
   },
   searchContainer: {
     flexDirection: "row",
