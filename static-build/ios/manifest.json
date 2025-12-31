@@ -1,0 +1,129 @@
+{
+  "id": "440d0642-f8a2-4e6d-ab38-a3bda08387d7",
+  "createdAt": "2025-12-31T02:01:33.901Z",
+  "runtimeVersion": "exposdk:54.0.0",
+  "launchAsset": {
+    "key": "bundle-1767146493901-4932",
+    "contentType": "application/javascript",
+    "url": "https://f69b6a7d-1cb2-4bfb-9fc8-ae5a06bd4446-00-zvqwncuk2li.picard.replit.dev/1767146493901-4932/_expo/static/js/ios/bundle.js"
+  },
+  "assets": [],
+  "metadata": {},
+  "extra": {
+    "eas": {},
+    "expoClient": {
+      "name": "Consume-Mate",
+      "slug": "consume-mate",
+      "version": "1.0.0",
+      "orientation": "portrait",
+      "icon": "./assets/images/icon.png",
+      "scheme": "consumemate",
+      "userInterfaceStyle": "automatic",
+      "newArchEnabled": true,
+      "ios": {
+        "supportsTablet": true,
+        "bundleIdentifier": "com.consumemate.app"
+      },
+      "android": {
+        "adaptiveIcon": {
+          "backgroundColor": "#0D9488",
+          "foregroundImage": "./assets/images/android-icon-foreground.png",
+          "backgroundImage": "./assets/images/android-icon-background.png",
+          "monochromeImage": "./assets/images/android-icon-monochrome.png",
+          "foregroundImageUrl": "https://f69b6a7d-1cb2-4bfb-9fc8-ae5a06bd4446-00-zvqwncuk2li.picard.replit.dev/assets/./assets/images/android-icon-foreground.png",
+          "monochromeImageUrl": "https://f69b6a7d-1cb2-4bfb-9fc8-ae5a06bd4446-00-zvqwncuk2li.picard.replit.dev/assets/./assets/images/android-icon-monochrome.png",
+          "backgroundImageUrl": "https://f69b6a7d-1cb2-4bfb-9fc8-ae5a06bd4446-00-zvqwncuk2li.picard.replit.dev/assets/./assets/images/android-icon-background.png"
+        },
+        "edgeToEdgeEnabled": true,
+        "predictiveBackGestureEnabled": false,
+        "package": "com.consumemate.app",
+        "permissions": [
+          "android.permission.CAMERA",
+          "android.permission.RECORD_AUDIO"
+        ]
+      },
+      "web": {
+        "output": "single",
+        "favicon": "./assets/images/favicon.png"
+      },
+      "plugins": [
+        [
+          "expo-splash-screen",
+          {
+            "image": "./assets/images/splash-icon.png",
+            "imageWidth": 200,
+            "resizeMode": "contain",
+            "backgroundColor": "#ffffff",
+            "dark": {
+              "backgroundColor": "#1F2123"
+            }
+          }
+        ],
+        "expo-web-browser",
+        [
+          "expo-camera",
+          {
+            "cameraPermission": "Allow Consume-Mate to access your camera to scan products."
+          }
+        ],
+        [
+          "expo-image-picker",
+          {
+            "photosPermission": "Allow Consume-Mate to access your photos to add product images."
+          }
+        ]
+      ],
+      "experiments": {
+        "reactCompiler": true
+      },
+      "_internal": {
+        "isDebug": false,
+        "projectRoot": "/home/runner/workspace",
+        "dynamicConfigPath": {},
+        "staticConfigPath": "/home/runner/workspace/app.json",
+        "packageJsonPath": "/home/runner/workspace/package.json",
+        "pluginHistory": {
+          "expo-splash-screen": {
+            "name": "expo-splash-screen",
+            "version": "31.0.11"
+          },
+          "expo-web-browser": {
+            "name": "expo-web-browser",
+            "version": "15.0.9"
+          },
+          "expo-camera": {
+            "name": "expo-camera",
+            "version": "17.0.10"
+          },
+          "expo-image-picker": {
+            "name": "expo-image-picker",
+            "version": "17.0.10"
+          }
+        }
+      },
+      "sdkVersion": "54.0.0",
+      "platforms": [
+        "ios",
+        "android",
+        "web"
+      ],
+      "androidStatusBar": {
+        "backgroundColor": "#ffffff"
+      },
+      "iconUrl": "https://f69b6a7d-1cb2-4bfb-9fc8-ae5a06bd4446-00-zvqwncuk2li.picard.replit.dev/assets/./assets/images/icon.png",
+      "hostUri": "f69b6a7d-1cb2-4bfb-9fc8-ae5a06bd4446-00-zvqwncuk2li.picard.replit.dev/ios"
+    },
+    "expoGo": {
+      "debuggerHost": "f69b6a7d-1cb2-4bfb-9fc8-ae5a06bd4446-00-zvqwncuk2li.picard.replit.dev/ios",
+      "developer": {
+        "tool": "expo-cli",
+        "projectRoot": "/home/runner/workspace"
+      },
+      "packagerOpts": {
+        "dev": false
+      },
+      "mainModuleName": "client/index"
+    },
+    "scopeKey": "@anonymous/consume-mate-a1d0bbf8-2df1-4a9b-a04b-595da3f14654"
+  }
+}
