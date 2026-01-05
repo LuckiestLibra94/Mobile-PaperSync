@@ -105,8 +105,8 @@ export const API = {
     signup: (email: string, password: string, firstName?: string, lastName?: string) =>
       apiRequest("POST", "/api/mobile/auth/signup", { email, password, firstName, lastName }, false),
     
-    googleAuth: (googleToken: string) =>
-      apiRequest("POST", "/api/mobile/auth/google", { token: googleToken }, false),
+    googleAuth: (idToken: string) =>
+      apiRequest("POST", "/api/auth/google", { idToken }, false),
     
     refresh: (refreshToken: string) =>
       apiRequest("POST", "/api/mobile/auth/refresh", { refreshToken }, false),

@@ -24,6 +24,7 @@ interface AuthContextType {
   hasSeenOnboarding: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, firstName?: string, lastName?: string) => Promise<void>;
+  loginWithGoogle: (idToken: string) => Promise<void>;
   logout: () => Promise<void>;
   completeOnboarding: () => Promise<void>;
   updateUser: (userData: Partial<User>) => void;
@@ -135,6 +136,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshPoints();
   };
 
+  const loginWithGoogle = async (idToken: string) => {
+    const response = await API.auth.googleAuth(idToken);
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || "Google authentication failed");
+    }
+    
+    const data = await response.json();
+    
+    await saveTokens(data.accessToken, data.refreshToken);
+    await AsyncStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.user));
+    setUser(data.user);
+    
+    refreshPoints();
+  };
+
   const logout = async () => {
     try {
       await clearTokens();
@@ -172,6 +190,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         hasSeenOnboarding,
         login,
         signup,
+        loginWithGoogle,
         logout,
         completeOnboarding,
         updateUser,

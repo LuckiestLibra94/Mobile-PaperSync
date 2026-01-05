@@ -13,7 +13,9 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByGoogleId(googleId: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  createGoogleUser(googleId: string, email: string, displayName?: string, avatarUrl?: string): Promise<User>;
   updateUserPoints(userId: string, points: number): Promise<User | undefined>;
   
   getProducts(userId: string): Promise<Product[]>;
@@ -45,6 +47,26 @@ export class DatabaseStorage implements IStorage {
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
     return user || undefined;
+  }
+
+  async getUserByGoogleId(googleId: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.googleId, googleId));
+    return user || undefined;
+  }
+
+  async createGoogleUser(googleId: string, email: string, displayName?: string, avatarUrl?: string): Promise<User> {
+    const username = email.split('@')[0] + '_' + Date.now().toString(36);
+    const [user] = await db
+      .insert(users)
+      .values({
+        username,
+        email,
+        googleId,
+        displayName: displayName || null,
+        avatarUrl: avatarUrl || null,
+      })
+      .returning();
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {

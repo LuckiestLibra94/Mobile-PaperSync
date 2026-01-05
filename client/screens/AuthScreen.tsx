@@ -1,8 +1,11 @@
-import React, { useState } from "react";
-import { View, StyleSheet, Image, Pressable, ActivityIndicator, Alert } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, StyleSheet, Image, Pressable, ActivityIndicator, Alert, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import * as WebBrowser from "expo-web-browser";
+import * as Google from "expo-auth-session/providers/google";
+import Constants from "expo-constants";
 
 import { ThemedText } from "@/components/ThemedText";
 import { Button } from "@/components/Button";
@@ -12,12 +15,14 @@ import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
 import { Spacing, BorderRadius } from "@/constants/theme";
 
+WebBrowser.maybeCompleteAuthSession();
+
 type AuthMode = "login" | "signup";
 
 export default function AuthScreen() {
   const insets = useSafeAreaInsets();
   const { theme, isDark } = useTheme();
-  const { login, signup } = useAuth();
+  const { login, signup, loginWithGoogle } = useAuth();
   
   const [mode, setMode] = useState<AuthMode>("login");
   const [firstName, setFirstName] = useState("");
@@ -25,7 +30,43 @@ export default function AuthScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  const googleClientId = Constants.expoConfig?.extra?.googleClientId || process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID;
+
+  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
+    clientId: googleClientId,
+  });
+
+  useEffect(() => {
+    if (response?.type === "success") {
+      const { id_token } = response.params;
+      handleGoogleSignIn(id_token);
+    } else if (response?.type === "error") {
+      setIsGoogleLoading(false);
+      Alert.alert("Error", "Google sign-in failed. Please try again.");
+    }
+  }, [response]);
+
+  const handleGoogleSignIn = async (idToken: string) => {
+    try {
+      await loginWithGoogle(idToken);
+    } catch (error: any) {
+      Alert.alert("Error", error.message || "Google authentication failed");
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  };
+
+  const handleGooglePress = () => {
+    if (!googleClientId) {
+      Alert.alert("Configuration Error", "Google Client ID is not configured. Please check your setup.");
+      return;
+    }
+    setIsGoogleLoading(true);
+    promptAsync();
+  };
 
   const handleSubmit = async () => {
     if (!email.trim()) {
@@ -178,10 +219,17 @@ export default function AuthScreen() {
         </Pressable>
         <Pressable
           style={[styles.socialButton, { backgroundColor: theme.backgroundDefault, borderColor: isDark ? "#1F2329" : theme.border }]}
-          onPress={() => Alert.alert("Coming Soon", "Google Sign-In will be available soon")}
+          onPress={handleGooglePress}
+          disabled={isGoogleLoading || !request}
         >
-          <Feather name="mail" size={22} color={theme.text} />
-          <ThemedText type="small" style={{ marginLeft: Spacing.sm, fontWeight: "500" }}>Google</ThemedText>
+          {isGoogleLoading ? (
+            <ActivityIndicator size="small" color={theme.text} />
+          ) : (
+            <>
+              <Feather name="mail" size={22} color={theme.text} />
+              <ThemedText type="small" style={{ marginLeft: Spacing.sm, fontWeight: "500" }}>Google</ThemedText>
+            </>
+          )}
         </Pressable>
       </View>
 

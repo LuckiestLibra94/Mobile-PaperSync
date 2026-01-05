@@ -4,6 +4,33 @@ import { storage } from "./storage";
 import { identifyProductFromImage } from "./gemini";
 import { randomUUID } from "crypto";
 
+async function verifyGoogleToken(idToken: string): Promise<{ sub: string; email: string; name?: string; picture?: string } | null> {
+  try {
+    const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${idToken}`);
+    if (!response.ok) {
+      console.error("Google token verification failed:", response.status);
+      return null;
+    }
+    const data = await response.json();
+    
+    const expectedClientId = process.env.GOOGLE_CLIENT_ID;
+    if (expectedClientId && data.aud !== expectedClientId) {
+      console.error("Google token audience mismatch");
+      return null;
+    }
+    
+    return {
+      sub: data.sub,
+      email: data.email,
+      name: data.name,
+      picture: data.picture,
+    };
+  } catch (error) {
+    console.error("Error verifying Google token:", error);
+    return null;
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   
   app.post("/api/auth/signup", async (req: Request, res: Response) => {
@@ -72,6 +99,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Login error:", error);
       res.status(500).json({ message: "Failed to log in" });
+    }
+  });
+
+  app.post("/api/auth/google", async (req: Request, res: Response) => {
+    try {
+      const { idToken } = req.body;
+
+      if (!idToken) {
+        return res.status(400).json({ message: "ID token is required" });
+      }
+
+      const googleUser = await verifyGoogleToken(idToken);
+      if (!googleUser) {
+        return res.status(401).json({ message: "Invalid Google token" });
+      }
+
+      let user = await storage.getUserByGoogleId(googleUser.sub);
+      
+      if (!user) {
+        const existingUser = await storage.getUserByEmail(googleUser.email);
+        if (existingUser) {
+          return res.status(400).json({ message: "Email already registered with a different account" });
+        }
+        
+        user = await storage.createGoogleUser(
+          googleUser.sub,
+          googleUser.email,
+          googleUser.name,
+          googleUser.picture
+        );
+      }
+
+      const accessToken = randomUUID();
+      const refreshToken = randomUUID();
+      
+      res.json({ 
+        user: { 
+          id: user.id, 
+          email: user.email,
+          name: user.displayName,
+          profileImageUrl: user.avatarUrl,
+        }, 
+        accessToken,
+        refreshToken,
+      });
+    } catch (error) {
+      console.error("Google auth error:", error);
+      res.status(500).json({ message: "Failed to authenticate with Google" });
     }
   });
 
