@@ -59,4 +59,4 @@ ensurePreviewReachable = "/status"
 [userenv]
 
 [userenv.shared]
-EXPO_PUBLIC_GOOGLE_CLIENT_ID = ""
+EXPO_PUBLIC_GOOGLE_CLIENT_ID = "130561605286-4l32rgu3dh9vtsf6ph7u1pfsc8iaifjt.apps.googleusercontent.com"
