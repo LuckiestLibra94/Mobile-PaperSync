@@ -33,10 +33,13 @@ export default function AuthScreen() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const googleClientId = Constants.expoConfig?.extra?.googleClientId || process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID;
+  const googleClientId = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID;
 
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
-    clientId: googleClientId,
+    expoClientId: googleClientId,
+    iosClientId: googleClientId,
+    androidClientId: googleClientId,
+    webClientId: googleClientId,
   });
 
   useEffect(() => {
