@@ -71,7 +71,7 @@ export default function ScanScreen() {
 
   const processImage = async (imageUri: string, base64: string) => {
     try {
-      const response = await API.scanning.estimateFromImage(base64);
+      const response = await API.products.identify(base64);
       
       if (response.ok) {
         const data = await response.json();

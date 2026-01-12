@@ -36,10 +36,7 @@ export default function AuthScreen() {
   const googleClientId = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID;
 
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
-    expoClientId: googleClientId,
-    iosClientId: googleClientId,
-    androidClientId: googleClientId,
-    webClientId: googleClientId,
+    clientId: googleClientId,
   });
 
   useEffect(() => {
