@@ -1,8 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const API_BASE_URL = __DEV__ 
-  ? "https://9bc0f65d-c035-4fee-8e6f-a80fb025aea1-00-ay8xy3w7nvs8.spock.replit.dev"
-  : "https://consume-mate.replit.app";
+const API_BASE_URL = "https://consume-mate.replit.app";
 
 const STORAGE_KEYS = {
   ACCESS_TOKEN: "@consumemate_access_token",

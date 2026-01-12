@@ -1,8 +1,8 @@
-# Consume-Mate
+# Consume-Mate Mobile
 
 ## Overview
 
-Consume-Mate is a household product tracking mobile application built with React Native (Expo) and an Express.js backend. The app helps users track consumable products, predict when items will run out using AI, and earn rewards for tracking purchases. Users can scan products via camera with AI identification, manage stock levels, and receive smart reorder alerts.
+Consume-Mate Mobile is the React Native (Expo) mobile client for the Consume-Mate household product tracking platform. This app connects to the main Consume-Mate web application's backend API at `https://consume-mate.replit.app` for all data and authentication. Users can scan products, track usage, and earn rewards - all synced with the web app.
 
 ## User Preferences
 
@@ -10,23 +10,28 @@ Preferred communication style: Simple, everyday language.
 
 ## System Architecture
 
-### Frontend Architecture
+### Shared Backend (Web App)
+- **API URL**: `https://consume-mate.replit.app`
+- **Authentication**: JWT-based with access/refresh tokens, shared between web and mobile
+- **Database**: Managed by the web application
+- **Email Verification**: Handled by the web app's backend
+
+### Mobile Frontend Architecture
 - **Framework**: React Native with Expo SDK 54
 - **Navigation**: React Navigation v7 with native stack navigators and bottom tabs
 - **State Management**: TanStack React Query for server state, React Context for auth
 - **Styling**: StyleSheet API with a centralized theme system supporting light/dark modes
+- **API Client**: `client/lib/api.ts` - connects to web app backend
 - **Key Libraries**: 
   - expo-camera for barcode/product scanning
   - expo-image-picker for photo selection
   - react-native-reanimated for animations
   - expo-blur and expo-glass-effect for UI effects
 
-### Backend Architecture
-- **Framework**: Express.js with TypeScript
-- **Database**: PostgreSQL with Drizzle ORM
-- **Schema Location**: `shared/schema.ts` (shared between client and server)
-- **API Pattern**: RESTful endpoints under `/api/` prefix
-- **AI Integration**: Google Gemini API for product identification from images
+### Local Express Server (Development Only)
+- This project includes a local Express server for static file serving and development
+- The mobile app does NOT use this server for authentication or data - it connects directly to the web app's API
+- **Note**: The local database in this project is NOT used for user data
 
 ### Code Organization
 ```
