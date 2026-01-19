@@ -84,3 +84,34 @@ shared/           # Shared code between client/server
 - `expo-camera`, `expo-image-picker`: Camera features
 - `@react-navigation/*`: Navigation stack
 - `drizzle-orm`, `drizzle-zod`: Database ORM and validation
+
+## Mobile App Configuration
+
+### API Connection
+The mobile app connects directly to the web app at `https://consume-mate.replit.app`. All authentication, data fetching, and product management goes through the web app's API.
+
+### Required Web App Endpoints
+The mobile app expects these endpoints on the web app:
+
+**Authentication (Mobile-specific):**
+- POST `/api/mobile/auth/login` - JWT login
+- POST `/api/mobile/auth/signup` - JWT registration
+- POST `/api/mobile/auth/refresh` - Token refresh
+- GET `/api/mobile/auth/me` - Get current user
+- POST `/api/auth/google` - Google OAuth
+
+**Products:**
+- GET `/api/user-products` - List user's products
+- POST `/api/user-products` - Add product
+- GET/PATCH/DELETE `/api/user-products/:id` - Product CRUD
+- POST `/api/products/identify` - AI product identification
+
+**Points/Rewards:**
+- GET `/api/points/summary` - Points balance
+- GET `/api/points/transactions` - Points history
+- POST `/api/points/redeem` - Redeem points
+
+### Testing
+- Scan QR code from Replit URL bar to test on physical device via Expo Go
+- Web version available at port 8081 for quick testing
+- The Express server on port 5000 serves static files and landing page only
