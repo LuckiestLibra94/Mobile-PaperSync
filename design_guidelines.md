@@ -229,3 +229,23 @@ Use **Feather** icons from @expo/vector-icons
 
 **iOS**: SF Symbols available, swipe-back enabled, bottom sheets with grab handle, haptics throughout
 **Android**: Material ripples, hardware back support, FABs for primary actions
+
+---
+
+## Backend Connection
+
+- **Base URL**: https://consume-mate.com
+- **Authentication**: JWT Bearer tokens stored in AsyncStorage
+- **Token refresh**: On 401, attempt refresh before failing
+
+---
+
+## Important Notes
+
+1. Colors must match exactly - Use the values provided
+2. No emoji - Use Feather icons from @expo/vector-icons
+3. Preserve affiliate tags in Amazon links (tag=consumemate02-20)
+4. JWT auth only - No cookies, use Bearer tokens
+5. Safe area insets - Respect notch and home indicator
+6. Dark mode - Must support both themes
+7. Swipe gestures - Critical for product management UX

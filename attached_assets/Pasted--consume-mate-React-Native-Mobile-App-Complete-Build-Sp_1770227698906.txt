@@ -1,0 +1,1012 @@
+# consume-mate React Native Mobile App - Complete Build Specification
+
+## Overview
+Build a React Native (Expo) mobile app for **consume-mate** - a consumables tracking platform that helps users track household and personal care products, predict when they'll run out, and manage reordering. This app connects to an existing backend API and must **exactly replicate** the web app's design and functionality.
+
+---
+
+## DESIGN SYSTEM
+
+### Color Palette (EXACT VALUES - Use These!)
+
+#### Light Mode
+| Token | HSL Value | Use Case |
+|-------|-----------|----------|
+| `--primary` | `25 95% 39%` | Primary buttons, active states, links (orange/amber) |
+| `--primary-foreground` | `0 0% 100%` | Text on primary buttons (white) |
+| `--secondary` | `217 91% 45%` | Secondary actions (blue) |
+| `--background` | `0 0% 100%` | Main background (white) |
+| `--foreground` | `220 9% 9%` | Main text (near black) |
+| `--card` | `0 0% 100%` | Card backgrounds (white) |
+| `--card-border` | `220 13% 91%` | Card borders (light gray) |
+| `--muted` | `220 13% 97%` | Muted backgrounds (very light gray) |
+| `--muted-foreground` | `220 9% 46%` | Secondary text (medium gray) |
+| `--destructive` | `0 72% 51%` | Delete actions, errors (red) |
+| `--chart-3` | `142 71% 45%` | Success/green indicators |
+| `--chart-4` | `0 84% 60%` | Red/warning indicators |
+
+#### Dark Mode
+| Token | HSL Value | Use Case |
+|-------|-----------|----------|
+| `--background` | `220 13% 9%` | Main background (very dark gray) |
+| `--foreground` | `0 0% 98%` | Main text (near white) |
+| `--card` | `220 13% 11%` | Card backgrounds (dark gray) |
+| `--card-border` | `220 13% 14%` | Card borders |
+| `--muted` | `220 13% 15%` | Muted backgrounds |
+| `--muted-foreground` | `220 9% 65%` | Secondary text |
+| `--primary` | `25 95% 39%` | Same orange (stays consistent) |
+
+### Typography
+- **Font Family**: Inter (or system font stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto)
+- **Headings**: 
+  - H1: 30px, font-weight 600-700, `foreground` color
+  - H2: 24px, font-weight 600
+  - H3: 18px, font-weight 600
+- **Body Text**: 14px, font-weight 400
+- **Small Text**: 12px, font-weight 400, `muted-foreground` color
+- **Tiny Text**: 10px (used for labels, badges)
+
+### Spacing Scale (based on 4px grid)
+- `xs`: 4px
+- `sm`: 8px  
+- `md`: 12px
+- `lg`: 16px
+- `xl`: 24px
+- `2xl`: 32px
+- `3xl`: 48px
+
+### Border Radius
+- **Default**: 8px (0.5rem) - used on cards, buttons
+- **Small**: 6px - used on badges, inputs
+- **Full/Round**: 50% - used on avatars, icon buttons
+
+### Shadows
+- Light: `0px 1px 3px rgba(0,0,0,0.1)`
+- Medium: `0px 4px 6px rgba(0,0,0,0.1)`
+
+---
+
+## COMPONENT SPECIFICATIONS
+
+### 1. Buttons
+
+#### Primary Button (Default)
+```
+Background: primary (orange hsl(25, 95%, 39%))
+Text: white
+Height: 36px (min-h-9)
+Padding: 16px horizontal
+Border-radius: 8px
+Border: 1px solid (slightly darker primary)
+Font: 14px semibold
+Active state: Slight darken (3% darker)
+```
+
+#### Secondary Button
+```
+Background: secondary (blue hsl(217, 91%, 45%))
+Text: white
+Same sizing as primary
+```
+
+#### Outline Button
+```
+Background: transparent
+Border: 1px solid rgba(0,0,0,0.1) light / rgba(255,255,255,0.1) dark
+Text: foreground
+Active state: Light background overlay
+```
+
+#### Ghost Button
+```
+Background: transparent
+Border: transparent
+Text: foreground or muted-foreground
+Active state: Light background overlay (3% black/white)
+```
+
+#### Icon Button
+```
+Size: 36x36px (h-9 w-9)
+Border-radius: 8px
+Icon size: 16-20px inside
+```
+
+#### Button Sizes
+- **Small (sm)**: height 32px, padding 12px, text 12px
+- **Default**: height 36px, padding 16px, text 14px
+- **Large (lg)**: height 40px, padding 32px, text 14px
+- **Icon**: 36x36px square
+
+---
+
+### 2. Cards
+
+```
+Background: card color (white light / dark gray dark)
+Border: 1px solid card-border
+Border-radius: 8px
+Padding: 16px (p-4)
+Shadow: subtle (0px 1px 2px rgba(0,0,0,0.05))
+
+Hover state (for tappable cards):
+- Slight elevation (shadow increase)
+- Or subtle background overlay
+```
+
+---
+
+### 3. Badges
+
+```
+Height: ~20-24px
+Padding: 4-8px horizontal
+Border-radius: 6px (rounded-md)
+Font: 10-12px, medium weight
+Text: single line, no wrap
+
+Variants:
+- Default: primary background, white text
+- Secondary: secondary background, white text  
+- Outline: transparent bg, border, foreground text
+- Destructive: red background, white text
+```
+
+**Urgency Badge Colors:**
+- **Plenty (green)**: `bg-green-100 text-green-700` (light) / `bg-green-900/30 text-green-400` (dark)
+- **Reorder Soon (yellow)**: `bg-amber-100 text-amber-700` / `bg-amber-900/30 text-amber-400`
+- **Urgent (red)**: `bg-red-100 text-red-700` / `bg-red-900/30 text-red-400`
+
+---
+
+### 4. Inputs
+
+```
+Height: 36-40px
+Padding: 12px horizontal
+Border: 1px solid input-border (light gray)
+Border-radius: 8px
+Background: background (white/dark)
+Font: 14px
+Placeholder: muted-foreground color
+
+Focus state:
+- Border: primary color (orange)
+- Ring: 1px primary with slight glow
+```
+
+---
+
+### 5. Progress Bars
+
+```
+Height: 8px (h-2)
+Background (track): muted color
+Fill: primary or urgency color
+Border-radius: full (4px)
+```
+
+---
+
+### 6. Avatar
+
+```
+Size: 36x36px (default), 40x40px (profile)
+Border-radius: 50% (fully round)
+Background (fallback): primary color
+Fallback text: white, initials, 14px bold
+```
+
+---
+
+## NAVIGATION
+
+### Bottom Tab Bar (EXACTLY 5 TABS)
+
+```
+Position: Fixed bottom
+Height: 64px (h-16) + safe area inset
+Background: background color
+Border-top: 1px solid border color
+Z-index: 50 (above content)
+
+Each tab:
+- Width: equal (20% each)
+- Layout: vertical (icon above label)
+- Icon size: 20px
+- Label: 10px font, medium weight
+- Gap between icon and label: 2px
+
+Active state:
+- Icon: primary color (orange)
+- Label: primary color
+- 
+Inactive state:
+- Icon: muted-foreground
+- Label: muted-foreground
+```
+
+**Tabs (in order):**
+| Position | Icon | Label | Route |
+|----------|------|-------|-------|
+| 1 | Home (house) | Home | Dashboard |
+| 2 | Camera | Scan | Add Product |
+| 3 | ShoppingBag | Shop | Shopping |
+| 4 | Gift | Earn | Points |
+| 5 | User | Profile | Settings |
+
+---
+
+### Header Bar
+
+```
+Position: Sticky top
+Height: 56px (h-14)
+Background: background/95 with backdrop blur
+Border-bottom: 1px solid border
+Z-index: 50
+
+Contents:
+- Left: Back button (if secondary screen) OR Logo + App name
+- Center: Page title (if secondary screen)
+- Right: Theme toggle, Avatar/menu
+
+Logo:
+- ShoppingCart icon, 24px, orange color
+- OR App icon image (24-28px)
+- App name: "CONSUME-MATE" uppercase, bold, 16px
+```
+
+---
+
+## SCREEN SPECIFICATIONS
+
+---
+
+### 1. LOGIN SCREEN
+
+**Layout:**
+```
+- Full screen, centered content
+- Max width: 400px on tablets
+- Padding: 24px horizontal
+```
+
+**Header (top):**
+```
+- Sticky header bar with logo left, theme toggle right
+- Height: 56px
+```
+
+**Content (centered):**
+```
+1. App Icon
+   - Size: 80x80px
+   - Margin-bottom: 16px
+
+2. App Title
+   - "CONSUME-MATE" uppercase
+   - 24px, bold, foreground color
+   
+3. Tagline
+   - "Track your consumables with precision"
+   - 14px, muted-foreground
+   - Margin-bottom: 24px
+```
+
+**Login Card:**
+```
+Background: card
+Border-radius: 8px
+Padding: 24px
+Shadow: subtle
+
+1. Card Header
+   - Title: "Welcome back" - 24px bold
+   - Description: "Sign in to your account to continue" - 14px muted
+
+2. Google Sign-In Button (PROMINENT)
+   - Full width
+   - Height: 44px (size="lg")
+   - Variant: outline
+   - Icon: Google "G" logo (20px) left
+   - Text: "Continue with Google"
+   
+3. Trust Signal
+   - Small info box below Google button
+   - Background: muted/30
+   - Border-radius: 6px
+   - Padding: 8px 12px
+   - Icon: Shield (14px) + "Bank-grade 256-bit encryption..."
+   - Text: 12px muted-foreground
+
+4. Divider
+   - Horizontal line with "Or continue with email" centered
+   - Text: 12px uppercase muted-foreground
+   - Line: 1px border color
+
+5. Email/Password Form
+   - Email input (full width)
+     - Label: "Email" 
+     - Placeholder: "you@example.com"
+   - Password input (full width)
+     - Label row: "Password" left, "Forgot password?" link right
+     - Placeholder: "••••••••"
+   - Remember Me checkbox
+     - Checkbox + "Stay logged in for 30 days"
+   - Submit button
+     - Full width
+     - Primary variant
+     - Text: "Sign in"
+     - Loading state: Spinner + "Signing in..."
+
+6. Sign Up Link
+   - "Don't have an account? Sign up"
+   - "Sign up" is primary color, tappable
+```
+
+**Footer:**
+```
+- Terms/Privacy links
+- "By continuing, you agree to our Terms of Service and Privacy Policy"
+- 12px, muted, links in primary color
+```
+
+---
+
+### 2. DASHBOARD (HOME TAB)
+
+**Layout:**
+```
+- Scrollable
+- Max width: 1200px on tablets
+- Padding: 24px horizontal, 32px top
+- Bottom padding: 80px (for tab bar)
+```
+
+**Header Section:**
+```
+Row layout, space-between:
+- Left: "Your Pantry" - 30px, semibold
+- Right: "Add Product" button (primary, with Plus icon)
+```
+
+**KPI Tiles (Stats Cards):**
+```
+Grid: 2 columns on phone, 4 on tablet
+Gap: 12px
+Each card height: ~100px
+
+Card 1 - Points Balance (tappable → Points screen):
+- Background: gradient from-primary/5 to-primary/10
+- Border: primary/20
+- Icon: Coins (16px, primary color)
+- Label: "Points Balance" (12px muted)
+- Value: "1,234" (24px bold)
+- Subtext: "$12.34 value" (12px muted)
+
+Card 2 - Products Tracking:
+- Icon: Package (16px, green/chart-3)
+- Label: "Tracking"
+- Value: "12" (24px bold)
+- Subtext: "products"
+
+Card 3 - Running Low:
+- Icon: AlertCircle (16px, amber)
+- Label: "Running Low"
+- Value: "3" (24px bold)
+- Subtext: "need reorder"
+
+Card 4 - Shop & Earn (tappable):
+- Background: gradient primary
+- Icon: ShoppingCart
+- Text: "Up to 2%"
+- Subtext: "points back →"
+```
+
+**Product List:**
+```
+Grid: 1 column phone, 2 columns tablet
+Gap: 24px
+```
+
+**Product Card (CRITICAL - MAIN COMPONENT):**
+```
+Container: SwipeableProductCard wrapper
+- Swipe right → Archive (amber background, Archive icon)
+- Swipe left → Delete (red background, Trash icon)
+- Swipe threshold: 100px
+- Spring back animation on release
+
+Card Layout:
+- Background: card color
+- Border: card-border
+- Border-radius: 8px
+- Padding: 16px
+- Full tappable → navigates to product detail
+
+Inner Layout (horizontal row):
+┌─────────────────────────────────────────────┐
+│ ┌────────┐  Product Name (16px bold)        │
+│ │ IMAGE  │  Brand (14px muted)              │
+│ │ 80x80  │                                  │
+│ │        │  42 days left (24px bold + 14px) │
+│ └────────┘                                  │
+│            [Plenty Left] [$0.35/use]        │
+│            Reorder by Feb 15 (12px muted)   │
+└─────────────────────────────────────────────┘
+
+Product Image:
+- Size: 80x80px
+- Border-radius: 8px
+- Background: muted (for loading/fallback)
+- object-fit: contain
+- Fallback: Package icon centered
+
+Product Info (right of image):
+- Name: 16px semibold, line-clamp-2
+- Brand: 14px muted-foreground
+- Days remaining: "42" in 24px bold + "days left" in 14px
+- Urgency badge: colored based on days
+- Cost badge: outline, "$0.35/use" with DollarSign icon
+- Reorder date: 12px muted
+
+Paused State:
+- Image: grayscale filter + overlay
+- Badge: "Paused" with Pause icon
+- Text: "Tracking paused - not in regular use"
+
+Pause Button (absolute positioned):
+- Position: top-right of card
+- Size: 32x32px icon button, ghost
+- Mobile: always visible
+- Desktop/tablet: visible on hover
+- Icon: Pause (normal) or Play (when paused)
+```
+
+**Empty State (no products):**
+```
+Centered content:
+- Large Package icon (48px, muted)
+- Title: "No products yet!"
+- Description: "Add your first product to start tracking"
+- "Add Product" button (primary)
+```
+
+**Undo Toast (when swiped):**
+```
+Position: Fixed bottom center (above tab bar)
+Background: card with border
+Border-radius: 8px
+Padding: 12px 16px
+Shadow: lg
+
+Content:
+- "Archiving {Product Name}" text
+- Countdown: "30s" in tabular-nums
+- "Undo" button with Undo icon
+```
+
+---
+
+### 3. PRODUCT DETAIL SCREEN
+
+**Header:**
+```
+- Back button (ChevronLeft)
+- Title: Product name (truncated)
+```
+
+**Hero Section:**
+```
+- Large product image: ~200px height, centered
+- Below image: Name (24px bold), Brand (16px muted)
+```
+
+**Stats Section:**
+```
+Card with stats:
+- Days Remaining: Large number (36px) + "days left"
+- Progress bar showing depletion
+- Urgency badge
+- Cost per serving: "$0.35/use"
+- Remaining value: "$12.50 left"
+```
+
+**Actions:**
+```
+Row of buttons:
+1. "Use" button (primary) - logs one serving
+2. "Reweigh" button (outline) - for weight products
+3. "Just This Once" button (outline) - for special events
+```
+
+**Quick Log (for count products):**
+```
+- Number input or +/- buttons
+- "Log Usage" button
+```
+
+**Reorder Options:**
+```
+Card: "Where to Buy"
+List of affiliate links with:
+- Retailer logo/name
+- Price
+- "Shop" button
+- "(paid link)" disclosure
+```
+
+**More Options (collapsible):**
+```
+- Move to Group
+- Edit Details
+- Pause Tracking
+- Archive
+- Delete (destructive)
+```
+
+---
+
+### 4. ADD PRODUCT SCREEN (SCAN TAB)
+
+**Layout:**
+```
+Three main methods, shown as tappable cards or tabs
+```
+
+**Option 1: Barcode Scanner**
+```
+Card with Camera icon
+Title: "Scan Barcode"
+Description: "Use your camera to scan"
+
+When tapped:
+- Full screen camera view
+- Overlay: scanning frame rectangle
+- Cancel button top-left
+```
+
+**Option 2: Search**
+```
+Search input at top:
+- Search icon left
+- Placeholder: "Search for a product..."
+- Clear button when has text
+
+Results list:
+- Product image (60x60)
+- Name + Brand
+- Category badge
+- Tap to select
+```
+
+**Option 3: AI Smart Import**
+```
+Card with Sparkles icon
+Title: "Smart Import"
+Description: "Take a photo and let AI identify"
+```
+
+**After Product Selected - Confirmation:**
+```
+Product preview card:
+- Image, name, brand, size
+
+Form fields:
+1. Group selector (dropdown)
+2. Current Amount (slider or input)
+3. Purchase Price (optional)
+
+"Start Tracking" button (primary, full width)
+```
+
+**Calibration Flow (after adding):**
+```
+Multi-step wizard:
+1. How much do you use per day?
+2. What unit? (scoops, pumps, pills, etc.)
+
+Each step:
+- Question text (18px)
+- Input or selector
+- Next/Back buttons
+```
+
+---
+
+### 5. SHOPPING SCREEN (SHOP TAB)
+
+**Header:**
+```
+- Page title: "Shop & Save"
+- Subtitle: "Earn points on every purchase"
+```
+
+**Search Bar:**
+```
+- Full width input
+- Search icon left
+- Placeholder: "Search products..."
+```
+
+**Category Filter (horizontal scroll):**
+```
+Pill buttons:
+- "All", "Protein", "Vitamins", "Laundry", etc.
+- Selected: primary background
+- Unselected: outline/ghost
+```
+
+**Product Grid:**
+```
+2 columns, gap: 16px
+```
+
+**Shop Product Card:**
+```
+┌─────────────────────┐
+│ [Product Image]     │ ← aspect-square, white bg
+│ Prime Badge (if)    │
+│ -20% (if discounted)│
+├─────────────────────┤
+│ Brand (12px muted)  │
+│ Product Name        │ ← 14px semibold, line-clamp-2
+│ ★★★★☆ (123)        │ ← star rating
+│ $24.99 $29.99       │ ← price + strikethrough
+│ ~500 pts            │ ← Coins icon + estimate
+│ [Shop Now] button   │ ← full width
+│ (paid link)         │ ← 10px disclosure
+└─────────────────────┘
+
+Image section:
+- White background
+- Product image centered, contain
+- Badges positioned absolute top-left
+
+Star Rating:
+- 5 stars, filled/half/empty
+- Color: amber-400 (filled), muted (empty)
+- Review count in parentheses
+
+Price:
+- Current: 18px bold foreground
+- Original: 14px muted strikethrough
+
+Points Estimate:
+- Coins icon (12px) + "~500 pts"
+- 12px, primary color
+```
+
+---
+
+### 6. POINTS SCREEN (EARN TAB)
+
+**Header:**
+```
+- Coins icon (32px, primary)
+- "Your Points" (30px bold)
+- Tagline: "Turn your everyday shopping into free gift cards"
+```
+
+**Points Balance Cards (3 cards in row/grid):**
+
+**Card 1 - Current Balance:**
+```
+Background: gradient primary/5 to primary/10
+Border: primary/20
+
+- Label: "Current Balance" (12px muted)
+- Value: "12,345" (36px bold) + "pts"
+- Cash value: "$123.45" (primary color)
+- Progress bar to $10 minimum (if under 10000)
+- "Redeem Points" button (primary, full width)
+  - Disabled state if under 10000 points
+```
+
+**Card 2 - Pending Points:**
+```
+Border: amber/20
+- Lock icon
+- "Pending Points" + info tooltip
+- Value in amber color
+- "Held during Amazon return period"
+- "Why points are held" expandable
+```
+
+**Card 3 - Lifetime Stats:**
+```
+- TrendingUp icon
+- "Lifetime Redeemed"
+- Total value
+```
+
+**Earning Methods Section:**
+```
+Cards for each method:
+
+1. Shop & Earn (linked to Shopping)
+   - ShoppingCart icon
+   - "Shop & Earn Points"
+   - "Up to 2% back on Amazon purchases"
+   - Arrow/chevron right
+
+2. Referral Program
+   - Users icon
+   - "Refer Friends"
+   - Show referral code with copy button
+   - Share button (native share sheet)
+
+3. Paid Surveys
+   - ClipboardList icon  
+   - "Complete Surveys"
+   - Links to BitLabs integration
+```
+
+**Transaction History (collapsible):**
+```
+List of transactions:
+- Icon based on type (earned/redeemed)
+- Description
+- Amount (+/-) with appropriate color
+- Date (relative: "2 days ago")
+```
+
+---
+
+### 7. SETTINGS SCREEN (PROFILE TAB)
+
+**Profile Section:**
+```
+Card at top:
+- Avatar (40px, centered or left)
+- Name (18px semibold)
+- Email (14px muted)
+```
+
+**Settings Sections (use Accordion/Expandable):**
+
+**Account:**
+```
+- Edit Profile
+- Change Password  
+- Connected Accounts (Google)
+```
+
+**Household:**
+```
+If no household:
+- "Create Household" button
+- "Join Household" with code input
+
+If in household:
+- Household name
+- Member list with avatars
+- Invite code with copy/share
+- Leave button
+```
+
+**Preferences:**
+```
+- Push Notifications toggle
+- Theme selector (Light/Dark/System)
+```
+
+**About:**
+```
+- Terms of Service (link)
+- Privacy Policy (link)
+- App Version
+```
+
+**Logout:**
+```
+- Red text or destructive button
+- "Log out"
+```
+
+---
+
+## INTERACTION PATTERNS
+
+### Swipe Gestures (Product Cards)
+
+```
+Implementation: react-native-gesture-handler + react-native-reanimated
+
+Swipe Right (Archive):
+- Threshold: 100px
+- Background: amber-500/90
+- Icon: Archive icon (white)
+- Text: "Archive" (white)
+- On complete: Trigger archive, show undo toast
+
+Swipe Left (Delete):
+- Threshold: 100px  
+- Background: destructive (red)
+- Icon: Trash icon (white)
+- Text: "Delete" (white)
+- On complete: Trigger delete, show undo toast
+
+Animation:
+- Spring physics: stiffness 400, damping 25
+- Opacity/scale of background icons tied to swipe distance
+```
+
+### Pull to Refresh
+```
+- Native RefreshControl
+- Primary color spinner
+- Refresh all data queries
+```
+
+### Haptic Feedback
+```
+Use expo-haptics:
+- Light: Button taps
+- Medium: Swipe completion, toggles
+- Heavy: Destructive actions
+```
+
+### Loading States
+```
+Skeleton screens:
+- Use react-native-skeleton-placeholder
+- Match card dimensions
+- Animate shimmer effect
+
+Spinners:
+- Primary color border
+- 32px size default
+- 16px size inline/small
+```
+
+### Toast Notifications
+```
+Position: Bottom, above tab bar
+Duration: 3-4 seconds
+Types:
+- Success: Green left border or icon
+- Error: Red, shake animation
+- Info: Primary color
+
+Content:
+- Title (bold)
+- Description (regular)
+- Optional action button
+```
+
+---
+
+## BACKEND CONNECTION
+
+### Base URL
+```
+Production: https://consume-mate.com
+```
+
+### Authentication (JWT)
+```typescript
+// Store tokens in expo-secure-store
+import * as SecureStore from 'expo-secure-store';
+
+// On every request:
+headers: {
+  'Authorization': `Bearer ${accessToken}`,
+  'Content-Type': 'application/json'
+}
+
+// Token refresh on 401:
+POST /api/mobile/auth/refresh
+Body: { refreshToken }
+```
+
+### Key API Endpoints
+```
+Auth:
+POST /api/mobile/auth/login
+POST /api/mobile/auth/signup
+POST /api/mobile/auth/google
+POST /api/mobile/auth/refresh
+GET  /api/mobile/auth/me
+
+Products:
+GET    /api/user-products
+GET    /api/user-products/:id
+POST   /api/user-products
+PATCH  /api/user-products/:id
+DELETE /api/user-products/:id
+POST   /api/user-products/:id/usage
+POST   /api/user-products/:id/pause
+POST   /api/user-products/:id/resume
+POST   /api/user-products/:id/archive
+
+Search:
+GET  /api/products/search?q=
+POST /api/barcode/lookup
+
+Groups:
+GET    /api/product-groups
+POST   /api/product-groups
+PATCH  /api/product-groups/:id
+DELETE /api/product-groups/:id
+
+Points:
+GET  /api/points/summary
+GET  /api/points/transactions
+POST /api/points/redeem
+
+Shopping:
+GET /api/affiliate-products
+GET /api/shopping/search?q=
+
+Household:
+GET    /api/households/my
+POST   /api/households
+POST   /api/households/join/:code
+DELETE /api/households/leave
+```
+
+---
+
+## TECH STACK
+
+```json
+{
+  "expo": "~51.0.0",
+  "expo-secure-store": "JWT token storage",
+  "expo-camera": "Barcode scanning",
+  "expo-barcode-scanner": "Alternative scanner",
+  "expo-image": "Optimized images",
+  "expo-haptics": "Haptic feedback",
+  "@react-navigation/native": "Navigation",
+  "@react-navigation/bottom-tabs": "Tab bar",
+  "@react-navigation/native-stack": "Stack nav",
+  "@tanstack/react-query": "Data fetching",
+  "react-native-gesture-handler": "Swipe gestures",
+  "react-native-reanimated": "Animations",
+  "@react-native-google-signin/google-signin": "Google auth",
+  "react-native-safe-area-context": "Safe area",
+  "react-native-screens": "Native screens"
+}
+```
+
+---
+
+## DEVELOPMENT PRIORITY
+
+### Phase 1: Core Flow
+1. Auth screens (Login, Signup)
+2. Dashboard with product list
+3. Product detail with usage logging
+4. Bottom tab navigation
+
+### Phase 2: Add & Search
+5. Add product with search
+6. Settings with logout
+
+### Phase 3: Features
+7. Shopping page
+8. Points page
+9. Barcode scanning
+10. Groups & Household
+
+### Phase 4: Polish
+11. Swipe gestures
+12. Push notifications
+13. Offline caching
+14. Error handling
+
+---
+
+## IMPORTANT NOTES
+
+1. **Colors must match exactly** - Use the HSL values provided
+2. **No emoji** - Use Lucide icons from lucide-react-native
+3. **Preserve affiliate tags** - Amazon links must keep `tag=consumemate02-20`
+4. **JWT auth only** - No cookies, use Bearer tokens
+5. **Safe area insets** - Respect notch and home indicator
+6. **Dark mode** - Must support both themes
+7. **Swipe gestures** - Critical for product management UX
+
+This specification should allow the mobile app AI to create an exact replica of the web app's design and functionality.
